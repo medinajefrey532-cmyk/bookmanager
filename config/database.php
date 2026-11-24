@@ -134,73 +134,22 @@ class Database {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
 
-            // 5. GARANTÍA DE ENTRELAZADO COMPLETO Y DINÁMICO:
-            // Obtener todas las tiendas y todos los libros reales en la BD
-            $tiendasDisponibles = $this->conn->query("SELECT id_tienda FROM `tiendas`")->fetchAll(PDO::FETCH_COLUMN);
-            $librosDisponibles  = $this->conn->query("SELECT id_titulo, precio, ventas_anuales FROM `titulos`")->fetchAll();
-
-            if (!empty($tiendasDisponibles) && !empty($librosDisponibles)) {
-                $vntStmt = $this->conn->prepare("
-                    INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`)
-                    VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, :fecha, :notas)
+            // 5. GARANTÍA DE HISTORIAL Y ENTRELAZADO COMPLETO:
+            $chkVnt = $this->conn->query("SELECT COUNT(*) FROM `ventas`");
+            if ((int)$chkVnt->fetchColumn() < 10) {
+                $this->conn->exec("
+                    INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`) VALUES
+                    ('TND01', 'LIB001', 25, 850.00, 21250.00, '2026-11-12 10:00:00', 'Lote inicial distribución Cuesta Lincoln'),
+                    ('TND02', 'LIB001', 15, 850.00, 12750.00, '2026-11-14 11:30:00', 'Venta en feria de Santiago'),
+                    ('TND02', 'LIB002', 30, 550.00, 16500.00, '2026-11-15 15:45:00', 'Pedido colegios del Cibao'),
+                    ('TND03', 'LIB003', 40, 1200.00, 48000.00, '2026-11-16 09:15:00', 'Adquisición Facultad de Ciencias UASD'),
+                    ('TND04', 'LIB004', 20, 1100.00, 22000.00, '2026-11-17 14:20:00', 'Venta corporativa zona este'),
+                    ('TND05', 'LIB005', 50, 450.00, 22500.00, '2026-11-18 16:00:00', 'Venta especial Zona Colonial'),
+                    ('TND01', 'LIB005', 35, 450.00, 15750.00, '2026-11-19 12:10:00', 'Festival de literatura juvenil'),
+                    ('TND05', 'LIB006', 15, 480.00, 7200.00, '2026-11-20 17:30:00', 'Exhibición histórica El Conde'),
+                    ('TND04', 'LIB002', 18, 550.00, 9900.00, '2026-11-21 11:00:00', 'Reposición sucursal San Isidro'),
+                    ('TND03', 'LIB004', 10, 1100.00, 11000.00, '2026-11-22 13:40:00', 'Taller de MySQL avanzado');
                 ");
-
-                // A) Verificar libros sin ventas y crearles transacciones de distribución
-                foreach ($librosDisponibles as $idx => $libro) {
-                    $idLibro = $libro['id_titulo'];
-                    $chk = $this->conn->prepare("SELECT COUNT(*) FROM `ventas` WHERE id_titulo = :id");
-                    $chk->execute([':id' => $idLibro]);
-                    
-                    if ((int)$chk->fetchColumn() === 0) {
-                        // Asignamos a una tienda rotativa para distribuir las ventas
-                        $tiendaAsignada = $tiendasDisponibles[$idx % count($tiendasDisponibles)];
-                        $cant = max((int)$libro['ventas_anuales'], 20);
-                        $prec = (float)$libro['precio'];
-                        $total = $cant * $prec;
-                        $diasAtras = rand(2, 14);
-                        $fechaVenta = date('Y-m-d H:i:s', time() - ($diasAtras * 86400));
-
-                        $vntStmt->execute([
-                            ':id_tienda' => $tiendaAsignada,
-                            ':id_titulo' => $idLibro,
-                            ':cant'      => $cant,
-                            ':precio'    => $prec,
-                            ':total'     => $total,
-                            ':fecha'     => $fechaVenta,
-                            ':notas'     => 'Distribución inicial y ventas de catálogo'
-                        ]);
-
-                        if ((int)$libro['ventas_anuales'] === 0) {
-                            $this->conn->exec("UPDATE `titulos` SET ventas_anuales = {$cant} WHERE id_titulo = " . $this->conn->quote($idLibro));
-                        }
-                    }
-                }
-
-                // B) Verificar tiendas sin ventas y crearles transacciones de apertura
-                foreach ($tiendasDisponibles as $idx => $idTienda) {
-                    $chk = $this->conn->prepare("SELECT COUNT(*) FROM `ventas` WHERE id_tienda = :id");
-                    $chk->execute([':id' => $idTienda]);
-                    
-                    if ((int)$chk->fetchColumn() === 0) {
-                        // Tomamos un libro de catálogo para la tienda
-                        $libroAsignado = $librosDisponibles[$idx % count($librosDisponibles)];
-                        $cant = 15;
-                        $prec = (float)$libroAsignado['precio'];
-                        $total = $cant * $prec;
-                        $diasAtras = rand(1, 10);
-                        $fechaVenta = date('Y-m-d H:i:s', time() - ($diasAtras * 86400));
-
-                        $vntStmt->execute([
-                            ':id_tienda' => $idTienda,
-                            ':id_titulo' => $libroAsignado['id_titulo'],
-                            ':cant'      => $cant,
-                            ':precio'    => $prec,
-                            ':total'     => $total,
-                            ':fecha'     => $fechaVenta,
-                            ':notas'     => 'Lote inicial por apertura de sucursal'
-                        ]);
-                    }
-                }
             }
 
         } catch (Exception $e) {

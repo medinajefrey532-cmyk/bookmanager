@@ -72,6 +72,7 @@ class Venta {
      * Esta función consulta el historial de ventas específico de un libro
      */
     public function getHistorialByTitulo(string $id_titulo): array {
+        $id = trim($id_titulo);
         try {
             $sql = "SELECT v.id_venta, v.cantidad, v.precio_unitario, v.total, v.fecha_venta, v.notas,
                            COALESCE(t.nombre_tienda, v.id_tienda) AS nombre_tienda, 
@@ -82,11 +83,24 @@ class Venta {
                     ORDER BY v.fecha_venta DESC";
 
             $stmt = $this->db->prepare($sql);
-            $stmt->bindParam(':id', $id_titulo, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchAll() ?: [];
+            $stmt->execute([':id' => $id]);
+            $res = $stmt->fetchAll();
+            if (!empty($res)) {
+                return $res;
+            }
+            
+            // Consulta de respaldo directa
+            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo = :id ORDER BY id_venta DESC");
+            $stmt2->execute([':id' => $id]);
+            return $stmt2->fetchAll() ?: [];
         } catch (Exception $e) {
-            return [];
+            try {
+                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo = :id ORDER BY id_venta DESC");
+                $stmt2->execute([':id' => $id]);
+                return $stmt2->fetchAll() ?: [];
+            } catch (Exception $e2) {
+                return [];
+            }
         }
     }
 
@@ -94,6 +108,7 @@ class Venta {
      * Esta función consulta el historial de ventas específico de una tienda
      */
     public function getHistorialByTienda(string $id_tienda): array {
+        $id = trim($id_tienda);
         try {
             $sql = "SELECT v.id_venta, v.cantidad, v.precio_unitario, v.total, v.fecha_venta, v.notas,
                            COALESCE(b.titulo, v.id_titulo) AS titulo, 
@@ -104,11 +119,24 @@ class Venta {
                     ORDER BY v.fecha_venta DESC";
 
             $stmt = $this->db->prepare($sql);
-            $stmt->bindParam(':id', $id_tienda, PDO::PARAM_STR);
-            $stmt->execute();
-            return $stmt->fetchAll() ?: [];
+            $stmt->execute([':id' => $id]);
+            $res = $stmt->fetchAll();
+            if (!empty($res)) {
+                return $res;
+            }
+
+            // Consulta de respaldo directa
+            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda = :id ORDER BY id_venta DESC");
+            $stmt2->execute([':id' => $id]);
+            return $stmt2->fetchAll() ?: [];
         } catch (Exception $e) {
-            return [];
+            try {
+                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda = :id ORDER BY id_venta DESC");
+                $stmt2->execute([':id' => $id]);
+                return $stmt2->fetchAll() ?: [];
+            } catch (Exception $e2) {
+                return [];
+            }
         }
     }
 
