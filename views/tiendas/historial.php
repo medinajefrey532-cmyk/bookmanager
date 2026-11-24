@@ -77,11 +77,6 @@ require_once __DIR__ . '/../../includes/header.php';
             <i class="fa-solid fa-arrow-left fa-xs"></i>
             <span>Volver a Tiendas</span>
         </a>
-        <!-- Este botón permite registrar una venta directa en esta sucursal -->
-        <a href="../ventas/crear.php?tienda=<?php echo urlencode($tienda['id_tienda']); ?>" class="btn-primary-action">
-            <i class="fa-solid fa-cart-plus fa-xs"></i>
-            <span>+ Vender en esta Tienda</span>
-        </a>
     </div>
 </div>
 

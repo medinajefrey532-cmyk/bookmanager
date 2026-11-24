@@ -65,11 +65,6 @@ require_once __DIR__ . '/../../includes/header.php';
             <i class="fa-solid fa-arrow-left fa-xs"></i>
             <span>Volver al Catálogo</span>
         </a>
-        <!-- Este botón permite registrar una venta directa para este libro -->
-        <a href="../ventas/crear.php?libro=<?php echo urlencode($libro['id_titulo']); ?>" class="btn-primary-action">
-            <i class="fa-solid fa-cart-plus fa-xs"></i>
-            <span>+ Vender este Libro</span>
-        </a>
     </div>
 </div>
 

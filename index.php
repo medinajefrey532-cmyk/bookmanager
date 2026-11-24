@@ -69,7 +69,7 @@ $libros = $tituloModel->getAll();
 $tiendas = $tiendaModel->getAll();
 
 // Esta línea obtiene las últimas transacciones individuales del historial de ventas
-$ventasRecientes = $ventaModel->getRecientes(6);
+$ventasRecientes = $ventaModel->getRecientes(15);
 
 // Estas variables definen el título de la página, la sección activa y la ruta base
 $page_title = "Dashboard - BookManager";
@@ -85,13 +85,6 @@ require_once __DIR__ . '/includes/header.php';
     <div>
         <h1 class="h4 fw-bold mb-1">Panel de Control</h1>
         <p class="text-secondary small mb-0">Métricas en tiempo real del inventario, ventas y sucursales.</p>
-    </div>
-    <div class="d-flex align-items-center gap-2">
-        <!-- Innovación: Botón rápido para registrar venta directa -->
-        <a href="views/ventas/crear.php" class="btn-primary-action">
-            <i class="fa-solid fa-cart-shopping fa-xs"></i>
-            <span>+ Registrar Venta</span>
-        </a>
     </div>
 </div>
 
@@ -135,7 +128,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Card 4: Facturación Total (Innovación) -->
+    <!-- Card 4: Facturación Total -->
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="kpi-card">
             <div class="kpi-label">Facturación Estimada</div>
@@ -146,21 +139,152 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <!-- ========================================================================
-     HISTORIAL DE VENTAS RECIENTES (INNOVACIÓN REQUERIDA)
+     TABLAS DE INVENTARIO Y SUCURSALES (PARTE SUPERIOR CON SCROLL COMPACTO)
+     ======================================================================== -->
+<div class="row g-4 mb-4">
+    <!-- Tabla 1: Inventario de Libros -->
+    <div class="col-12 col-lg-7">
+        <div class="surface-card h-100 d-flex flex-column">
+            <div class="surface-header">
+                <h2 class="surface-title">Libros en Inventario</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" class="table-search-input" placeholder="Buscar libro..." data-table-search="#tablaLibrosDashboard">
+                    <a href="views/titulos/index.php" class="btn-secondary-action py-1 px-2 small">Ver catálogo</a>
+                </div>
+            </div>
+            <!-- Contenedor con scroll interno para no alargar la página hacia abajo -->
+            <div class="table-responsive flex-grow-1" style="max-height: 380px; overflow-y: auto;">
+                <table class="table table-minimal align-middle" id="tablaLibrosDashboard">
+                    <thead class="sticky-top bg-white">
+                        <tr>
+                            <th>Título</th>
+                            <th>Género</th>
+                            <th>Editorial</th>
+                            <th>Precio</th>
+                            <th class="text-end">Historial / Editar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($libros)): ?>
+                            <?php foreach ($libros as $l): ?>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="book-cover-badge">
+                                                <?php echo htmlspecialchars(substr($l['titulo'], 0, 2)); ?>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-dark"><?php echo htmlspecialchars($l['titulo']); ?></div>
+                                                <small class="text-muted font-monospace"><?php echo htmlspecialchars($l['id_titulo']); ?></small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="pill-badge slate"><?php echo htmlspecialchars($l['tipo']); ?></span>
+                                    </td>
+                                    <td class="text-secondary small">
+                                        <?php echo htmlspecialchars($l['editorial']); ?>
+                                    </td>
+                                    <td class="fw-semibold text-dark">
+                                        $<?php echo number_format((float)$l['precio'], 2); ?>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <!-- Ver historial de ventas del libro -->
+                                            <a href="views/titulos/historial.php?id=<?php echo urlencode($l['id_titulo']); ?>" class="btn-icon-action" title="Ver historial de ventas de este libro">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                            </a>
+                                            <!-- Editar libro -->
+                                            <a href="views/titulos/editar.php?id=<?php echo urlencode($l['id_titulo']); ?>" class="btn-icon-action" title="Editar">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No hay libros registrados.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla 2: Red de Sucursales -->
+    <div class="col-12 col-lg-5">
+        <div class="surface-card h-100 d-flex flex-column">
+            <div class="surface-header">
+                <h2 class="surface-title">Red de Sucursales</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" class="table-search-input" placeholder="Buscar tienda..." data-table-search="#tablaTiendasDashboard">
+                    <a href="views/tiendas/index.php" class="btn-secondary-action py-1 px-2 small">Ver todas</a>
+                </div>
+            </div>
+            <!-- Contenedor con scroll interno para mantener mismo nivel -->
+            <div class="table-responsive flex-grow-1" style="max-height: 380px; overflow-y: auto;">
+                <table class="table table-minimal align-middle" id="tablaTiendasDashboard">
+                    <thead class="sticky-top bg-white">
+                        <tr>
+                            <th>Sucursal</th>
+                            <th>Ubicación</th>
+                            <th class="text-end">Historial / Editar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($tiendas)): ?>
+                            <?php foreach ($tiendas as $t): ?>
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark"><?php echo htmlspecialchars($t['nombre_tienda']); ?></div>
+                                        <small class="text-muted font-monospace"><?php echo htmlspecialchars($t['id_tienda']); ?></small>
+                                    </td>
+                                    <td class="text-secondary small">
+                                        <i class="fa-solid fa-location-dot me-1 text-muted"></i>
+                                        <?php echo htmlspecialchars($t['ciudad']); ?>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-1">
+                                            <!-- Ver historial de ventas de la sucursal -->
+                                            <a href="views/tiendas/historial.php?id=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action" title="Ver historial de ventas de esta tienda">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                            </a>
+                                            <!-- Editar sucursal -->
+                                            <a href="views/tiendas/editar.php?id=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action" title="Editar">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">No hay tiendas registradas.</td>
+                            </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================================
+     HISTORIAL DE VENTAS RECIENTES (PARTE INFERIOR CON SCROLL COMPACTO)
      ======================================================================== -->
 <div class="surface-card mb-4">
     <div class="surface-header">
         <div>
             <h2 class="surface-title"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i> Historial de Ventas Recientes</h2>
-            <small class="text-muted">Registro de transacciones donde cada venta suma automáticamente al libro correspondiente.</small>
+            <small class="text-muted">Registro en tiempo real de transacciones por sucursal y libro.</small>
         </div>
-        <a href="views/ventas/crear.php" class="btn-primary-action py-1 px-3 small">
-            <i class="fa-solid fa-plus fa-xs"></i> Nueva Venta
-        </a>
     </div>
-    <div class="table-responsive">
+    <!-- Contenedor con scroll interno para que no se extienda infinitamente hacia abajo -->
+    <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
         <table class="table table-minimal align-middle">
-            <thead>
+            <thead class="sticky-top bg-white">
                 <tr>
                     <th>Fecha / Hora</th>
                     <th>Libro Vendido</th>
@@ -204,139 +328,6 @@ require_once __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </tbody>
         </table>
-    </div>
-</div>
-
-<!-- ========================================================================
-     TABLAS DE INVENTARIO Y SUCURSALES
-     ======================================================================== -->
-<div class="row g-4">
-    <!-- Tabla 1: Inventario de Libros -->
-    <div class="col-12 col-lg-7">
-        <div class="surface-card">
-            <div class="surface-header">
-                <h2 class="surface-title">Libros en Inventario</h2>
-                <div class="d-flex align-items-center gap-2">
-                    <input type="text" class="table-search-input" placeholder="Buscar libro..." data-table-search="#tablaLibrosDashboard">
-                    <a href="views/titulos/index.php" class="btn-secondary-action py-1 px-2 small">Ver catálogo</a>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-minimal align-middle" id="tablaLibrosDashboard">
-                    <thead>
-                        <tr>
-                            <th>Título</th>
-                            <th>Género</th>
-                            <th>Editorial</th>
-                            <th>Precio</th>
-                            <th class="text-end">Historial / Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($libros)): ?>
-                            <?php foreach (array_slice($libros, 0, 6) as $l): ?>
-                                <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="book-cover-badge">
-                                                <?php echo htmlspecialchars(substr($l['titulo'], 0, 2)); ?>
-                                            </div>
-                                            <div>
-                                                <div class="fw-semibold text-dark"><?php echo htmlspecialchars($l['titulo']); ?></div>
-                                                <small class="text-muted font-monospace"><?php echo htmlspecialchars($l['id_titulo']); ?></small>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="pill-badge slate"><?php echo htmlspecialchars($l['tipo']); ?></span>
-                                    </td>
-                                    <td class="text-secondary small">
-                                        <?php echo htmlspecialchars($l['editorial']); ?>
-                                    </td>
-                                    <td class="fw-semibold text-dark">
-                                        $<?php echo number_format((float)$l['precio'], 2); ?>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="views/titulos/historial.php?id=<?php echo urlencode($l['id_titulo']); ?>" class="btn-icon-action" title="Ver historial de ventas de este libro">
-                                                <i class="fa-solid fa-clock-rotate-left"></i>
-                                            </a>
-                                            <a href="views/ventas/crear.php?libro=<?php echo urlencode($l['id_titulo']); ?>" class="btn-icon-action text-success" title="Registrar venta de este libro">
-                                                <i class="fa-solid fa-cart-plus"></i>
-                                            </a>
-                                            <a href="views/titulos/editar.php?id=<?php echo urlencode($l['id_titulo']); ?>" class="btn-icon-action" title="Editar">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">No hay libros registrados.</td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- Tabla 2: Red de Sucursales -->
-    <div class="col-12 col-lg-5">
-        <div class="surface-card">
-            <div class="surface-header">
-                <h2 class="surface-title">Red de Sucursales</h2>
-                <div class="d-flex align-items-center gap-2">
-                    <input type="text" class="table-search-input" placeholder="Buscar tienda..." data-table-search="#tablaTiendasDashboard">
-                    <a href="views/tiendas/index.php" class="btn-secondary-action py-1 px-2 small">Ver todas</a>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-minimal align-middle" id="tablaTiendasDashboard">
-                    <thead>
-                        <tr>
-                            <th>Sucursal</th>
-                            <th>Ubicación</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($tiendas)): ?>
-                            <?php foreach (array_slice($tiendas, 0, 6) as $t): ?>
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold text-dark"><?php echo htmlspecialchars($t['nombre_tienda']); ?></div>
-                                        <small class="text-muted font-monospace"><?php echo htmlspecialchars($t['id_tienda']); ?></small>
-                                    </td>
-                                    <td class="text-secondary small">
-                                        <i class="fa-solid fa-location-dot me-1 text-muted"></i>
-                                        <?php echo htmlspecialchars($t['ciudad']); ?>
-                                    </td>
-                                    <td class="text-end">
-                                        <div class="d-inline-flex gap-1">
-                                            <a href="views/tiendas/historial.php?id=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action" title="Ver historial de ventas de esta tienda">
-                                                <i class="fa-solid fa-clock-rotate-left"></i>
-                                            </a>
-                                            <a href="views/ventas/crear.php?tienda=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action text-success" title="Registrar venta en esta tienda">
-                                                <i class="fa-solid fa-cart-plus"></i>
-                                            </a>
-                                            <a href="views/tiendas/editar.php?id=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action" title="Editar">
-                                                <i class="fa-solid fa-pen-to-square"></i>
-                                            </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr>
-                                <td colspan="3" class="text-center py-4 text-muted">No hay tiendas registradas.</td>
-                            </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
     </div>
 </div>
 

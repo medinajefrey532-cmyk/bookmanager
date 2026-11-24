@@ -124,10 +124,6 @@ require_once __DIR__ . '/../../includes/header.php';
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">
-                                    <!-- Botón para registrar una venta en esta tienda -->
-                                    <a href="../ventas/crear.php?tienda=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action text-success" title="Registrar venta en esta sucursal">
-                                        <i class="fa-solid fa-cart-plus"></i>
-                                    </a>
                                     <!-- Botón para ver el historial de ventas de esta sucursal -->
                                     <a href="historial.php?id=<?php echo urlencode($t['id_tienda']); ?>" class="btn-icon-action" title="Ver historial de ventas de esta sucursal">
                                         <i class="fa-solid fa-clock-rotate-left"></i>
