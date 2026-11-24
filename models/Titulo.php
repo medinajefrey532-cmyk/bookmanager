@@ -51,7 +51,9 @@ class Titulo {
 
     public function getAll(): array {
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, t.ventas_anuales, t.fecha_pub, t.notas,
+                       t.avance, t.regalias, 
+                       COALESCE((SELECT SUM(v.cantidad) FROM ventas v WHERE v.id_titulo = t.id_titulo), t.ventas_anuales, 0) AS ventas_anuales,
+                       t.fecha_pub, t.notas,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
                 LEFT JOIN publicadores p ON t.id_pub = p.id_pub
@@ -64,7 +66,9 @@ class Titulo {
 
     public function getById(string $id): ?array {
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, t.ventas_anuales, t.fecha_pub, t.notas,
+                       t.avance, t.regalias, 
+                       COALESCE((SELECT SUM(v.cantidad) FROM ventas v WHERE v.id_titulo = t.id_titulo), t.ventas_anuales, 0) AS ventas_anuales,
+                       t.fecha_pub, t.notas,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
                 LEFT JOIN publicadores p ON t.id_pub = p.id_pub
@@ -226,6 +230,15 @@ class Titulo {
     }
 
     public function totalVentas(): int {
+        try {
+            // Calcula la suma real de todas las copias vendidas en el historial
+            $sql = "SELECT COALESCE(SUM(cantidad), 0) FROM ventas";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute();
+            $res = (int)$stmt->fetchColumn();
+            if ($res > 0) return $res;
+        } catch (Exception $e) {}
+
         $sql = "SELECT SUM(ventas_anuales) FROM {$this->table}";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
@@ -233,6 +246,15 @@ class Titulo {
     }
 
     public function totalIngresos(): float {
+        try {
+            // Calcula el dinero total real generado en el historial de transacciones
+            $sql = "SELECT COALESCE(SUM(total), 0.0) FROM ventas";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute();
+            $res = (float)$stmt->fetchColumn();
+            if ($res > 0) return $res;
+        } catch (Exception $e) {}
+
         $sql = "SELECT SUM(precio * ventas_anuales) FROM {$this->table}";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();

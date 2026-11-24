@@ -43,6 +43,14 @@ if (!$libro) {
 // Esta línea consulta el historial de transacciones de este libro
 $historial = $ventaModel->getHistorialByTitulo($id);
 
+// Estas líneas calculan los totales matemáticamente exactos a partir de las transacciones del historial
+$totalCopiasLibro = 0;
+$totalRecaudadoLibro = 0.0;
+foreach ($historial as $h) {
+    $totalCopiasLibro += (int)$h['cantidad'];
+    $totalRecaudadoLibro += (float)$h['total'];
+}
+
 // Variables de encabezado
 $page_title = "Historial: " . $libro['titulo'] . " - BookManager";
 $active_page = "titulos";
@@ -68,7 +76,7 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
 </div>
 
-<!-- Resumen del Libro en Tarjetas -->
+<!-- Resumen del Libro en Tarjetas (Totales 100% acordes con las transacciones de abajo) -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
         <div class="kpi-card">
@@ -80,15 +88,15 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="col-6 col-md-3">
         <div class="kpi-card">
             <div class="kpi-label">Copias Vendidas</div>
-            <div class="kpi-value text-primary"><?php echo number_format($libro['ventas_anuales']); ?></div>
-            <small class="text-muted">Total acumulado</small>
+            <div class="kpi-value text-primary"><?php echo number_format($totalCopiasLibro); ?></div>
+            <small class="text-muted">Total según transacciones</small>
         </div>
     </div>
     <div class="col-6 col-md-3">
         <div class="kpi-card">
             <div class="kpi-label">Ingresos Totales</div>
-            <div class="kpi-value text-success">$<?php echo number_format($libro['precio'] * $libro['ventas_anuales'], 2); ?></div>
-            <small class="text-muted">Recaudación bruta</small>
+            <div class="kpi-value text-success">$<?php echo number_format($totalRecaudadoLibro, 2); ?></div>
+            <small class="text-muted">Recaudación real acumulada</small>
         </div>
     </div>
     <div class="col-6 col-md-3">

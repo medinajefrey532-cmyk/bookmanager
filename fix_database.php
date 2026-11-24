@@ -101,4 +101,24 @@ try {
     echo "   ERROR: " . $e->getMessage() . "\n";
 }
 
+// Sincronizar columna ventas_anuales en titulos
+echo "8. Sincronizando titulos.ventas_anuales con el historial de ventas...\n";
+try {
+    $db->exec("
+        UPDATE titulos t 
+        SET t.ventas_anuales = COALESCE(
+            (SELECT SUM(v.cantidad) FROM ventas v WHERE v.id_titulo = t.id_titulo),
+            0
+        )
+    ");
+    echo "   -> Sincronización exitosa.\n";
+    $librosSync = $db->query("SELECT id_titulo, titulo, precio, ventas_anuales FROM titulos ORDER BY id_titulo")->fetchAll();
+    foreach ($librosSync as $ls) {
+        $dinero = $ls['precio'] * $ls['ventas_anuales'];
+        echo "   - [{$ls['id_titulo']}] {$ls['titulo']}: {$ls['ventas_anuales']} copias vendidas = $" . number_format($dinero, 2) . "\n";
+    }
+} catch (Exception $e) {
+    echo "   ERROR: " . $e->getMessage() . "\n";
+}
+
 echo "\n=== PROCESO COMPLETADO ===\n";

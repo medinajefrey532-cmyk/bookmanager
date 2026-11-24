@@ -19,28 +19,37 @@ class Database {
             return $this->conn;
         }
 
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_TIMEOUT            => 5,
+        ];
+
+        // Intento 1: Conexión al servidor MySQL de producción (InfinityFree)
         try {
             $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=" . $this->charset;
-            
-            $options = [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES   => false,
-            ];
-
             $this->conn = new PDO($dsn, $this->username, $this->password, $options);
             
             // Garantiza que todas las tablas y datos entrelazados existan
             $this->ensureAllTablesAndHistory();
+            return $this->conn;
 
         } catch (PDOException $e) {
-            die("<div style='font-family: system-ui, sans-serif; padding: 30px; max-width: 600px; margin: 60px auto; border-radius: 12px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239;'>
-                    <h3 style='margin: 0 0 10px 0;'>Error de Conexión</h3>
-                    <p style='margin: 0;'>" . htmlspecialchars($e->getMessage()) . "</p>
-                 </div>");
+            // Intento 2: Si se ejecuta en local y el puerto externo de InfinityFree está bloqueado, conectar a MySQL local
+            try {
+                $dsnLocal = "mysql:host=127.0.0.1;dbname=dblibreria;charset=" . $this->charset;
+                $this->conn = new PDO($dsnLocal, "root", "", $options);
+                $this->ensureAllTablesAndHistory();
+                return $this->conn;
+            } catch (PDOException $eLocal) {
+                die("<div style='font-family: system-ui, sans-serif; padding: 30px; max-width: 600px; margin: 60px auto; border-radius: 12px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239;'>
+                        <h3 style='margin: 0 0 10px 0;'>Error de Conexión a Base de Datos</h3>
+                        <p style='margin: 0 0 10px 0;'>No se pudo conectar a la base de datos remota (" . htmlspecialchars($this->host) . ") ni a la local (127.0.0.1).</p>
+                        <small style='color: #64748b;'>" . htmlspecialchars($e->getMessage()) . "</small>
+                     </div>");
+            }
         }
-
-        return $this->conn;
     }
 
     /**
@@ -151,6 +160,15 @@ class Database {
                     ('TND03', 'LIB004', 10, 1100.00, 11000.00, '2026-11-22 13:40:00', 'Taller de MySQL avanzado');
                 ");
             }
+
+            // 6. Sincronización estricta: asegurar que 'ventas_anuales' de cada libro coincida 100% con la suma de ventas
+            $this->conn->exec("
+                UPDATE `titulos` t 
+                SET t.ventas_anuales = COALESCE(
+                    (SELECT SUM(v.cantidad) FROM `ventas` v WHERE v.id_titulo = t.id_titulo),
+                    0
+                );
+            ");
 
         } catch (Exception $e) {
             // Si hay error en desarrollo, registrarlo
