@@ -142,7 +142,7 @@ class Database {
             if (!empty($tiendasDisponibles) && !empty($librosDisponibles)) {
                 $vntStmt = $this->conn->prepare("
                     INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`)
-                    VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, NOW() - INTERVAL :dias DAY, :notas)
+                    VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, :fecha, :notas)
                 ");
 
                 // A) Verificar libros sin ventas y crearles transacciones de distribución
@@ -157,7 +157,8 @@ class Database {
                         $cant = max((int)$libro['ventas_anuales'], 20);
                         $prec = (float)$libro['precio'];
                         $total = $cant * $prec;
-                        $dias = rand(2, 14);
+                        $diasAtras = rand(2, 14);
+                        $fechaVenta = date('Y-m-d H:i:s', time() - ($diasAtras * 86400));
 
                         $vntStmt->execute([
                             ':id_tienda' => $tiendaAsignada,
@@ -165,7 +166,7 @@ class Database {
                             ':cant'      => $cant,
                             ':precio'    => $prec,
                             ':total'     => $total,
-                            ':dias'      => $dias,
+                            ':fecha'     => $fechaVenta,
                             ':notas'     => 'Distribución inicial y ventas de catálogo'
                         ]);
 
@@ -186,7 +187,8 @@ class Database {
                         $cant = 15;
                         $prec = (float)$libroAsignado['precio'];
                         $total = $cant * $prec;
-                        $dias = rand(1, 10);
+                        $diasAtras = rand(1, 10);
+                        $fechaVenta = date('Y-m-d H:i:s', time() - ($diasAtras * 86400));
 
                         $vntStmt->execute([
                             ':id_tienda' => $idTienda,
@@ -194,7 +196,7 @@ class Database {
                             ':cant'      => $cant,
                             ':precio'    => $prec,
                             ':total'     => $total,
-                            ':dias'      => $dias,
+                            ':fecha'     => $fechaVenta,
                             ':notas'     => 'Lote inicial por apertura de sucursal'
                         ]);
                     }
