@@ -218,19 +218,27 @@ $ventaIncrementalExito = false;
 $detalleVenta = "";
 
 if ($primerLibro && $primeraTienda) {
-    $ventasAntes = (int)$primerLibro['ventas_anuales'];
+    // Consultamos el estado fresco del libro inmediatamente antes de la venta
+    $libroFresco = $tituloModel->getById($primerLibro['id_titulo']);
+    $ventasAntes = (int)($libroFresco['ventas_anuales'] ?? 0);
     $cantVender = 3;
     
-    // Ejecutar venta
-    $okVenta = $ventaModel->registrar($primeraTienda['id_tienda'], $primerLibro['id_titulo'], $cantVender, "Auditoría de prueba");
+    // Ejecutar venta incremental
+    $okVenta = $ventaModel->registrar($primeraTienda['id_tienda'], $primerLibro['id_titulo'], $cantVender, "Auditoría automatizada");
     
-    // Volver a consultar libro
+    // Volver a consultar el libro después de registrar
     $libroDespues = $tituloModel->getById($primerLibro['id_titulo']);
-    $ventasDespues = (int)$libroDespues['ventas_anuales'];
+    $ventasDespues = (int)($libroDespues['ventas_anuales'] ?? 0);
     
     if ($okVenta && $ventasDespues === ($ventasAntes + $cantVender)) {
         $ventaIncrementalExito = true;
-        $detalleVenta = "Se registraron {$cantVender} unidades: acumulador aumentó de {$ventasAntes} a {$ventasDespues} y se guardó en historial";
+        $detalleVenta = "Se registraron {$cantVender} unidades: acumulador aumentó de {$ventasAntes} a {$ventasDespues} y se guardó en el historial";
+        
+        // Revertimos la venta de prueba para mantener la pureza de los datos
+        try {
+            $db->exec("UPDATE titulos SET ventas_anuales = {$ventasAntes} WHERE id_titulo = " . $db->quote($primerLibro['id_titulo']));
+            $db->exec("DELETE FROM ventas WHERE id_tienda = " . $db->quote($primeraTienda['id_tienda']) . " AND id_titulo = " . $db->quote($primerLibro['id_titulo']) . " AND notas = 'Auditoría automatizada' ORDER BY id_venta DESC LIMIT 1");
+        } catch (Exception $e) {}
     } else {
         $detalleVenta = "Fallo: antes era {$ventasAntes}, esperado " . ($ventasAntes + $cantVender) . ", obtenido {$ventasDespues}";
     }

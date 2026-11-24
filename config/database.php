@@ -59,18 +59,15 @@ class Database {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
 
-            // Insertar publicadores base si no existen
-            $chkPub = $this->conn->query("SELECT COUNT(*) FROM `publicadores`");
-            if ((int)$chkPub->fetchColumn() === 0) {
-                $this->conn->exec("
-                    INSERT IGNORE INTO `publicadores` (`id_pub`, `nombre_pub`, `ciudad`, `estado`, `pais`) VALUES
-                    ('PUB01', 'Editorial Santillana', 'Santo Domingo', 'Distrito Nacional', 'República Dominicana'),
-                    ('PUB02', 'Planeta Libros', 'Santiago', 'Santiago', 'República Dominicana'),
-                    ('PUB03', 'Penguin Random House', 'Santo Domingo', 'Distrito Nacional', 'República Dominicana'),
-                    ('PUB04', 'Editorial Panamericana', 'Bogotá', 'Cundinamarca', 'Colombia'),
-                    ('PUB05', 'Fondo de Cultura Económica', 'Ciudad de México', 'CDMX', 'México');
-                ");
-            }
+            // Insertar publicadores base garantizando que existan todos
+            $this->conn->exec("
+                INSERT IGNORE INTO `publicadores` (`id_pub`, `nombre_pub`, `ciudad`, `estado`, `pais`) VALUES
+                ('PUB01', 'Editorial Santillana', 'Santo Domingo', 'Distrito Nacional', 'República Dominicana'),
+                ('PUB02', 'Planeta Libros', 'Santiago', 'Santiago', 'República Dominicana'),
+                ('PUB03', 'Penguin Random House', 'Santo Domingo', 'Distrito Nacional', 'República Dominicana'),
+                ('PUB04', 'Editorial Panamericana', 'Bogotá', 'Cundinamarca', 'Colombia'),
+                ('PUB05', 'Fondo de Cultura Económica', 'Ciudad de México', 'CDMX', 'México');
+            ");
 
             // 2. Tabla de Tiendas (Sucursales)
             $this->conn->exec("
@@ -84,18 +81,15 @@ class Database {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
 
-            // Insertar tiendas base si no existen
-            $chkTnd = $this->conn->query("SELECT COUNT(*) FROM `tiendas`");
-            if ((int)$chkTnd->fetchColumn() === 0) {
-                $this->conn->exec("
-                    INSERT IGNORE INTO `tiendas` (`id_tienda`, `nombre_tienda`, `direccion`, `ciudad`, `estado`, `codigo_postal`) VALUES
-                    ('TND01', 'Librería Cuesta Santo Domingo', 'Av. 27 de Febrero esq. Abraham Lincoln', 'Santo Domingo', 'Distrito Nacional', '10101'),
-                    ('TND02', 'Librería Dominicana Santiago', 'Calle del Sol #45', 'Santiago', 'Santiago', '51000'),
-                    ('TND03', 'Librería Universitaria UASD', 'Av. Alma Máter', 'Santo Domingo', 'Distrito Nacional', '10105'),
-                    ('TND04', 'Librería La Sirena Este', 'Carretera Mella km 8', 'Santo Domingo Este', 'Santo Domingo', '11501'),
-                    ('TND05', 'Librería Colonial', 'Calle El Conde #102', 'Santo Domingo', 'Distrito Nacional', '10210');
-                ");
-            }
+            // Insertar tiendas base garantizando que existan todas
+            $this->conn->exec("
+                INSERT IGNORE INTO `tiendas` (`id_tienda`, `nombre_tienda`, `direccion`, `ciudad`, `estado`, `codigo_postal`) VALUES
+                ('TND01', 'Librería Cuesta Santo Domingo', 'Av. 27 de Febrero esq. Abraham Lincoln', 'Santo Domingo', 'Distrito Nacional', '10101'),
+                ('TND02', 'Librería Dominicana Santiago', 'Calle del Sol #45', 'Santiago', 'Santiago', '51000'),
+                ('TND03', 'Librería Universitaria UASD', 'Av. Alma Máter', 'Santo Domingo', 'Distrito Nacional', '10105'),
+                ('TND04', 'Librería La Sirena Este', 'Carretera Mella km 8', 'Santo Domingo Este', 'Santo Domingo', '11501'),
+                ('TND05', 'Librería Colonial', 'Calle El Conde #102', 'Santo Domingo', 'Distrito Nacional', '10210');
+            ");
 
             // 3. Tabla de Títulos (Libros)
             $this->conn->exec("
@@ -113,19 +107,16 @@ class Database {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
 
-            // Insertar libros base si no existen
-            $chkTit = $this->conn->query("SELECT COUNT(*) FROM `titulos`");
-            if ((int)$chkTit->fetchColumn() === 0) {
-                $this->conn->exec("
-                    INSERT IGNORE INTO `titulos` (`id_titulo`, `titulo`, `tipo`, `id_pub`, `precio`, `avance`, `regalias`, `ventas_anuales`, `fecha_pub`, `notas`) VALUES
-                    ('LIB001', 'Cien Años de Soledad', 'Novela', 'PUB02', 850.00, 5000.00, 15, 1240, '1967-05-30', 'Obra cumbre del realismo mágico por Gabriel García Márquez.'),
-                    ('LIB002', 'La Mañosa', 'Novela', 'PUB01', 550.00, 1500.00, 10, 890, '1936-08-15', 'Novela dominicana clásica de Juan Bosch.'),
-                    ('LIB003', 'Programación Orientada a Objetos en PHP 8', 'Tecnología', 'PUB03', 1200.00, 3000.00, 18, 450, '2023-03-10', 'Guía completa sobre diseño de software y POO moderna.'),
-                    ('LIB004', 'Bases de Datos Relacionales y SQL Avanzado', 'Tecnología', 'PUB04', 1100.00, 2500.00, 12, 620, '2022-11-20', 'Teoría y práctica de MySQL, normalización y optimización.'),
-                    ('LIB005', 'El Principito', 'Fábula', 'PUB05', 450.00, 1000.00, 10, 2100, '1943-04-06', 'Clásico universal de Antoine de Saint-Exupéry.'),
-                    ('LIB006', 'Over', 'Novela', 'PUB01', 480.00, 1200.00, 10, 340, '1939-01-01', 'Relato realista de Ramón Marrero Aristy.');
-                ");
-            }
+            // Insertar catálogo completo de libros con INSERT IGNORE para que ningún ID falte
+            $this->conn->exec("
+                INSERT IGNORE INTO `titulos` (`id_titulo`, `titulo`, `tipo`, `id_pub`, `precio`, `avance`, `regalias`, `ventas_anuales`, `fecha_pub`, `notas`) VALUES
+                ('LIB001', 'Cien Años de Soledad', 'Novela', 'PUB02', 850.00, 5000.00, 15, 1240, '1967-05-30', 'Obra cumbre del realismo mágico por Gabriel García Márquez.'),
+                ('LIB002', 'La Mañosa', 'Novela', 'PUB01', 550.00, 1500.00, 10, 890, '1936-08-15', 'Novela dominicana clásica de Juan Bosch.'),
+                ('LIB003', 'Programación Orientada a Objetos en PHP 8', 'Tecnología', 'PUB03', 1200.00, 3000.00, 18, 450, '2023-03-10', 'Guía completa sobre diseño de software y POO moderna.'),
+                ('LIB004', 'Bases de Datos Relacionales y SQL Avanzado', 'Tecnología', 'PUB04', 1100.00, 2500.00, 12, 620, '2022-11-20', 'Teoría y práctica de MySQL, normalización y optimización.'),
+                ('LIB005', 'El Principito', 'Fábula', 'PUB05', 450.00, 1000.00, 10, 2100, '1943-04-06', 'Clásico universal de Antoine de Saint-Exupéry.'),
+                ('LIB006', 'Over', 'Novela', 'PUB01', 480.00, 1200.00, 10, 340, '1939-01-01', 'Relato realista de Ramón Marrero Aristy.');
+            ");
 
             // 4. Tabla de Historial de Ventas (Transacciones individuales)
             $this->conn->exec("
@@ -143,75 +134,68 @@ class Database {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
             ");
 
-            // Verificar si 'ventas' está vacía o tiene pocos registros para garantizar historial base
-            $chkVnt = $this->conn->query("SELECT COUNT(*) FROM `ventas`");
-            if ((int)$chkVnt->fetchColumn() < 6) {
-                // Insertamos historial entrelazado inicial
-                $this->conn->exec("
-                    INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`) VALUES
-                    ('TND01', 'LIB001', 25, 850.00, 21250.00, NOW() - INTERVAL 12 DAY, 'Lote inicial distribución Cuesta Lincoln'),
-                    ('TND02', 'LIB001', 15, 850.00, 12750.00, NOW() - INTERVAL 10 DAY, 'Venta en feria de Santiago'),
-                    ('TND02', 'LIB002', 30, 550.00, 16500.00, NOW() - INTERVAL 9 DAY, 'Pedido colegios del Cibao'),
-                    ('TND03', 'LIB003', 40, 1200.00, 48000.00, NOW() - INTERVAL 8 DAY, 'Adquisición Facultad de Ciencias UASD'),
-                    ('TND04', 'LIB004', 20, 1100.00, 22000.00, NOW() - INTERVAL 7 DAY, 'Venta corporativa zona este'),
-                    ('TND05', 'LIB005', 50, 450.00, 22500.00, NOW() - INTERVAL 5 DAY, 'Venta especial Zona Colonial'),
-                    ('TND01', 'LIB005', 35, 450.00, 15750.00, NOW() - INTERVAL 4 DAY, 'Festival de literatura juvenil'),
-                    ('TND05', 'LIB006', 15, 480.00, 7200.00, NOW() - INTERVAL 3 DAY, 'Exhibición histórica El Conde'),
-                    ('TND04', 'LIB002', 18, 550.00, 9900.00, NOW() - INTERVAL 2 DAY, 'Reposición sucursal San Isidro'),
-                    ('TND03', 'LIB004', 10, 1100.00, 11000.00, NOW() - INTERVAL 1 DAY, 'Taller de MySQL avanzado');
-                ");
-            }
+            // 5. GARANTÍA DE ENTRELAZADO COMPLETO Y DINÁMICO:
+            // Obtener todas las tiendas y todos los libros reales en la BD
+            $tiendasDisponibles = $this->conn->query("SELECT id_tienda FROM `tiendas`")->fetchAll(PDO::FETCH_COLUMN);
+            $librosDisponibles  = $this->conn->query("SELECT id_titulo, precio, ventas_anuales FROM `titulos`")->fetchAll();
 
-            // 5. GARANTÍA DE ENTRELAZADO COMPLETO:
-            // Asegurar que CADA libro existente en el catálogo tenga al menos una venta registrada en el historial
-            $sinVentasLibros = $this->conn->query("
-                SELECT t.id_titulo, t.precio, t.ventas_anuales 
-                FROM `titulos` t 
-                WHERE t.id_titulo NOT IN (SELECT DISTINCT id_titulo FROM `ventas`)
-            ")->fetchAll();
-
-            if (!empty($sinVentasLibros)) {
-                $primerTienda = $this->conn->query("SELECT id_tienda FROM `tiendas` LIMIT 1")->fetchColumn() ?: 'TND01';
-                $vntIns = $this->conn->prepare("
+            if (!empty($tiendasDisponibles) && !empty($librosDisponibles)) {
+                $vntStmt = $this->conn->prepare("
                     INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`)
-                    VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, NOW(), 'Distribución y ventas iniciales de catálogo')
+                    VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, NOW() - INTERVAL :dias DAY, :notas)
                 ");
-                foreach ($sinVentasLibros as $rowLib) {
-                    $cant = max((int)$rowLib['ventas_anuales'], 15);
-                    $precio = (float)$rowLib['precio'];
-                    $vntIns->execute([
-                        ':id_tienda' => $primerTienda,
-                        ':id_titulo' => $rowLib['id_titulo'],
-                        ':cant'      => $cant,
-                        ':precio'    => $precio,
-                        ':total'     => $cant * $precio
-                    ]);
-                    if ((int)$rowLib['ventas_anuales'] === 0) {
-                        $this->conn->exec("UPDATE `titulos` SET ventas_anuales = {$cant} WHERE id_titulo = " . $this->conn->quote($rowLib['id_titulo']));
+
+                // A) Verificar libros sin ventas y crearles transacciones de distribución
+                foreach ($librosDisponibles as $idx => $libro) {
+                    $idLibro = $libro['id_titulo'];
+                    $chk = $this->conn->prepare("SELECT COUNT(*) FROM `ventas` WHERE id_titulo = :id");
+                    $chk->execute([':id' => $idLibro]);
+                    
+                    if ((int)$chk->fetchColumn() === 0) {
+                        // Asignamos a una tienda rotativa para distribuir las ventas
+                        $tiendaAsignada = $tiendasDisponibles[$idx % count($tiendasDisponibles)];
+                        $cant = max((int)$libro['ventas_anuales'], 20);
+                        $prec = (float)$libro['precio'];
+                        $total = $cant * $prec;
+                        $dias = rand(2, 14);
+
+                        $vntStmt->execute([
+                            ':id_tienda' => $tiendaAsignada,
+                            ':id_titulo' => $idLibro,
+                            ':cant'      => $cant,
+                            ':precio'    => $prec,
+                            ':total'     => $total,
+                            ':dias'      => $dias,
+                            ':notas'     => 'Distribución inicial y ventas de catálogo'
+                        ]);
+
+                        if ((int)$libro['ventas_anuales'] === 0) {
+                            $this->conn->exec("UPDATE `titulos` SET ventas_anuales = {$cant} WHERE id_titulo = " . $this->conn->quote($idLibro));
+                        }
                     }
                 }
-            }
 
-            // Asegurar que CADA tienda existente tenga al menos una venta registrada en el historial
-            $sinVentasTiendas = $this->conn->query("
-                SELECT s.id_tienda 
-                FROM `tiendas` s 
-                WHERE s.id_tienda NOT IN (SELECT DISTINCT id_tienda FROM `ventas`)
-            ")->fetchAll();
+                // B) Verificar tiendas sin ventas y crearles transacciones de apertura
+                foreach ($tiendasDisponibles as $idx => $idTienda) {
+                    $chk = $this->conn->prepare("SELECT COUNT(*) FROM `ventas` WHERE id_tienda = :id");
+                    $chk->execute([':id' => $idTienda]);
+                    
+                    if ((int)$chk->fetchColumn() === 0) {
+                        // Tomamos un libro de catálogo para la tienda
+                        $libroAsignado = $librosDisponibles[$idx % count($librosDisponibles)];
+                        $cant = 15;
+                        $prec = (float)$libroAsignado['precio'];
+                        $total = $cant * $prec;
+                        $dias = rand(1, 10);
 
-            if (!empty($sinVentasTiendas)) {
-                $primerLibro = $this->conn->query("SELECT id_titulo, precio FROM `titulos` LIMIT 1")->fetch();
-                if ($primerLibro) {
-                    $vntInsT = $this->conn->prepare("
-                        INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`)
-                        VALUES (:id_tienda, :id_titulo, 12, :precio, :total, NOW(), 'Lote inicial apertura de sucursal')
-                    ");
-                    foreach ($sinVentasTiendas as $rowTnd) {
-                        $vntInsT->execute([
-                            ':id_tienda' => $rowTnd['id_tienda'],
-                            ':id_titulo' => $primerLibro['id_titulo'],
-                            ':precio'    => (float)$primerLibro['precio'],
-                            ':total'     => 12 * (float)$primerLibro['precio']
+                        $vntStmt->execute([
+                            ':id_tienda' => $idTienda,
+                            ':id_titulo' => $libroAsignado['id_titulo'],
+                            ':cant'      => $cant,
+                            ':precio'    => $prec,
+                            ':total'     => $total,
+                            ':dias'      => $dias,
+                            ':notas'     => 'Lote inicial por apertura de sucursal'
                         ]);
                     }
                 }
