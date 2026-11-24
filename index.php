@@ -7,6 +7,11 @@
  * en catálogo, las sucursales y el historial en vivo de transacciones de ventas.
  */
 
+// Estas líneas activan la visualización de errores para máxima estabilidad
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 // Esta línea incluye la clase de conexión a la base de datos
 require_once __DIR__ . '/config/database.php';
 

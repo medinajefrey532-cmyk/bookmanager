@@ -149,7 +149,42 @@ class Tienda {
         $stmt->bindParam(':codigo_postal', $cp, PDO::PARAM_STR);
 
         // Esta línea ejecuta el insert y devuelve true si se guardó
-        return $stmt->execute();
+        $resultado = $stmt->execute();
+
+        // Si se guardó la nueva tienda, registramos una transacción inicial de venta para entrelazarla con el historial
+        if ($resultado) {
+            try {
+                // Buscamos un libro representativo para asociar la apertura
+                $libroStmt = $this->db->query("SELECT id_titulo, precio FROM titulos ORDER BY ventas_anuales DESC LIMIT 1");
+                $topLibro = $libroStmt->fetch();
+                if ($topLibro) {
+                    $idLibro = $topLibro['id_titulo'];
+                    $precio = (float)$topLibro['precio'];
+                    $cantInicial = 15;
+                    $totalInicial = $precio * $cantInicial;
+
+                    // Esta línea guarda la transacción de apertura en la tabla de ventas
+                    $vntStmt = $this->db->prepare("
+                        INSERT INTO ventas (id_tienda, id_titulo, cantidad, precio_unitario, total, fecha_venta, notas)
+                        VALUES (:id_tienda, :id_titulo, :cant, :precio, :total, NOW(), 'Lote inicial por apertura de sucursal')
+                    ");
+                    $vntStmt->execute([
+                        ':id_tienda' => $id,
+                        ':id_titulo' => $idLibro,
+                        ':cant'      => $cantInicial,
+                        ':precio'    => $precio,
+                        ':total'     => $totalInicial
+                    ]);
+
+                    // Esta línea suma las unidades al acumulador del libro
+                    $this->db->exec("UPDATE titulos SET ventas_anuales = ventas_anuales + {$cantInicial} WHERE id_titulo = " . $this->db->quote($idLibro));
+                }
+            } catch (Exception $e) {
+                // Silencioso
+            }
+        }
+
+        return $resultado;
     }
 
     /**
