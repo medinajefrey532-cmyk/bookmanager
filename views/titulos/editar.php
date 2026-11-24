@@ -1,33 +1,54 @@
 <?php
 /**
- * Vista: Editar Título (CRUD - Actualizar)
- * Minimalist Edition
+ * ============================================================================
+ * VISTA: Editar Título (views/titulos/editar.php)
+ * ============================================================================
+ * Permite modificar los datos de un libro existente en la base de datos.
+ * Carga los valores actuales y permite guardar los cambios con PDO.
  */
+
+// Esta línea incluye la configuración de la base de datos
 require_once __DIR__ . '/../../config/database.php';
+
+// Esta línea incluye la clase del modelo Titulo
 require_once __DIR__ . '/../../models/Titulo.php';
 
+// Esta línea crea la instancia de conexión
 $database = new Database();
+
+// Esta línea obtiene el objeto PDO activo
 $db = $database->getConnection();
+
+// Esta línea crea el objeto modelo de Titulo
 $tituloModel = new Titulo($db);
 
+// Esta línea captura el código del libro a editar desde la URL
 $id = trim($_GET['id'] ?? '');
 
+// Si no se proporcionó un ID, redirige al catálogo
 if (empty($id)) {
     header("Location: index.php");
     exit;
 }
 
+// Esta línea consulta los datos actuales del libro
 $libro = $tituloModel->getById($id);
 
+// Si el libro no existe en la base de datos, redirige
 if (!$libro) {
     header("Location: index.php");
     exit;
 }
 
+// Esta línea consulta la lista de editoriales para el <select>
 $publicadores = $tituloModel->getPublicadores();
+
+// Esta línea inicializa el arreglo de errores
 $errores = [];
 
+// Esta condición procesa el formulario cuando se envía por método POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Estas líneas capturan los nuevos valores digitados
     $datos = [
         'titulo'         => trim($_POST['titulo'] ?? ''),
         'tipo'           => trim($_POST['tipo'] ?? 'General'),
@@ -40,34 +61,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'notas'          => trim($_POST['notas'] ?? '')
     ];
 
+    // Esta validación comprueba que el título no esté vacío
     if (empty($datos['titulo'])) {
         $errores[] = "El título de la obra es obligatorio.";
     }
 
+    // Esta validación comprueba que se elija una editorial
     if (empty($datos['id_pub'])) {
-        $errores[] = "Debes seleccionar una editorial.";
+        $errores[] = "Debes seleccionar una editorial válida.";
     }
 
+    // Esta validación comprueba que el precio no sea negativo
     if (!is_numeric($datos['precio']) || (float)$datos['precio'] < 0) {
-        $errores[] = "El precio no puede ser negativo.";
+        $errores[] = "El precio del libro no puede ser negativo.";
     }
 
+    // Esta condición guarda los cambios si no hubo errores
     if (empty($errores)) {
+        // Esta línea ejecuta el método update() del modelo
         if ($tituloModel->update($id, $datos)) {
+            // Esta línea redirige al listado con mensaje de confirmación
             header("Location: index.php?msg=actualizado");
             exit;
         } else {
-            $errores[] = "Ocurrió un error al actualizar los datos.";
+            $errores[] = "Ocurrió un error al actualizar los datos en MySQL.";
         }
     } else {
+        // En caso de error, conserva lo que el usuario digitó
         $libro = array_merge($libro, $datos);
     }
 }
 
+// Variables de encabezado
 $page_title = "Editar Libro - BookManager";
 $active_page = "titulos";
 $base_url = "../../";
 
+// Esta línea incluye el encabezado visual
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 
@@ -77,12 +107,20 @@ require_once __DIR__ . '/../../includes/header.php';
             <h1 class="h4 fw-bold mb-1">Editar Obra</h1>
             <p class="text-secondary small mb-0">Actualiza los datos del libro seleccionado.</p>
         </div>
-        <a href="index.php" class="btn-secondary-action">
-            <i class="fa-solid fa-arrow-left fa-xs"></i>
-            <span>Volver</span>
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <!-- Acceso al historial de este libro -->
+            <a href="historial.php?id=<?php echo urlencode($id); ?>" class="btn-secondary-action">
+                <i class="fa-solid fa-clock-rotate-left fa-xs"></i>
+                <span>Ver Historial</span>
+            </a>
+            <a href="index.php" class="btn-secondary-action">
+                <i class="fa-solid fa-arrow-left fa-xs"></i>
+                <span>Volver</span>
+            </a>
+        </div>
     </div>
 
+    <!-- Muestra errores de validación si existen -->
     <?php if (!empty($errores)): ?>
         <div class="alert alert-danger border-0 shadow-sm mb-4" role="alert">
             <ul class="mb-0 ps-3 small">
@@ -98,7 +136,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <form action="editar.php?id=<?php echo urlencode($id); ?>" method="POST" autocomplete="off">
                 <div class="row g-3">
                     <div class="col-md-4 minimal-form-group">
-                        <label class="minimal-label">Código ID</label>
+                        <label class="minimal-label">Código ID (No modificable)</label>
                         <input type="text" class="minimal-input" value="<?php echo htmlspecialchars($libro['id_titulo']); ?>" readonly>
                     </div>
 
@@ -150,10 +188,12 @@ require_once __DIR__ . '/../../includes/header.php';
                                value="<?php echo htmlspecialchars($libro['regalias'] ?? '0'); ?>">
                     </div>
 
+                    <!-- Ventas Anuales con nota explicativa -->
                     <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Ventas Anuales</label>
+                        <label class="minimal-label">Ventas Anuales (Acumuladas)</label>
                         <input type="number" min="0" class="minimal-input" name="ventas_anuales" 
                                value="<?php echo htmlspecialchars($libro['ventas_anuales'] ?? '0'); ?>">
+                        <small class="text-muted" style="font-size: 0.72rem;">Se suma automáticamente al registrar ventas.</small>
                     </div>
 
                     <div class="col-md-4 minimal-form-group">

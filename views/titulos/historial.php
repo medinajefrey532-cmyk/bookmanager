@@ -1,0 +1,160 @@
+<?php
+/**
+ * ============================================================================
+ * VISTA: Historial de Ventas por Libro (views/titulos/historial.php)
+ * ============================================================================
+ * Muestra el registro detallado de cada venta realizada de un libro en específico:
+ * qué tienda lo vendió, cuántas copias, la fecha y el total recaudado.
+ */
+
+// Esta línea incluye la configuración de la base de datos
+require_once __DIR__ . '/../../config/database.php';
+
+// Estas líneas incluyen los modelos
+require_once __DIR__ . '/../../models/Titulo.php';
+require_once __DIR__ . '/../../models/Venta.php';
+
+// Esta línea crea la conexión PDO
+$database = new Database();
+$db = $database->getConnection();
+
+// Estas líneas instancian los modelos
+$tituloModel = new Titulo($db);
+$ventaModel = new Venta($db);
+
+// Esta línea obtiene el código del libro desde la URL
+$id = trim($_GET['id'] ?? '');
+
+// Si no hay ID, regresa al catálogo
+if (empty($id)) {
+    header("Location: index.php");
+    exit;
+}
+
+// Esta línea busca los datos del libro
+$libro = $tituloModel->getById($id);
+
+// Si el libro no existe, regresa al catálogo
+if (!$libro) {
+    header("Location: index.php");
+    exit;
+}
+
+// Esta línea consulta el historial de transacciones de este libro
+$historial = $ventaModel->getHistorialByTitulo($id);
+
+// Variables de encabezado
+$page_title = "Historial: " . $libro['titulo'] . " - BookManager";
+$active_page = "titulos";
+$base_url = "../../";
+
+require_once __DIR__ . '/../../includes/header.php';
+?>
+
+<!-- Encabezado de la página de historial -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="pill-badge slate font-monospace"><?php echo htmlspecialchars($libro['id_titulo']); ?></span>
+            <h1 class="h4 fw-bold mb-0"><?php echo htmlspecialchars($libro['titulo']); ?></h1>
+        </div>
+        <p class="text-secondary small mb-0">Historial completo de ventas y distribución por sucursal.</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="index.php" class="btn-secondary-action">
+            <i class="fa-solid fa-arrow-left fa-xs"></i>
+            <span>Volver al Catálogo</span>
+        </a>
+        <!-- Este botón permite registrar una venta directa para este libro -->
+        <a href="../ventas/crear.php?libro=<?php echo urlencode($libro['id_titulo']); ?>" class="btn-primary-action">
+            <i class="fa-solid fa-cart-plus fa-xs"></i>
+            <span>+ Vender este Libro</span>
+        </a>
+    </div>
+</div>
+
+<!-- Resumen del Libro en Tarjetas -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Precio Actual</div>
+            <div class="kpi-value">$<?php echo number_format($libro['precio'], 2); ?></div>
+            <small class="text-muted"><?php echo htmlspecialchars($libro['tipo']); ?></small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Copias Vendidas</div>
+            <div class="kpi-value text-primary"><?php echo number_format($libro['ventas_anuales']); ?></div>
+            <small class="text-muted">Total acumulado</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Ingresos Totales</div>
+            <div class="kpi-value text-success">$<?php echo number_format($libro['precio'] * $libro['ventas_anuales'], 2); ?></div>
+            <small class="text-muted">Recaudación bruta</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Editorial</div>
+            <div class="fw-bold mt-2 text-dark text-truncate"><?php echo htmlspecialchars($libro['editorial']); ?></div>
+            <small class="text-muted">Publicador oficial</small>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla del Historial de Ventas -->
+<div class="surface-card">
+    <div class="surface-header">
+        <h2 class="surface-title">Transacciones Registradas (<?php echo count($historial); ?> ventas en historial)</h2>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Sucursal (Tienda)</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Total Recaudado</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (!empty($historial)): ?>
+                    <?php foreach ($historial as $v): ?>
+                        <tr>
+                            <td class="text-muted small">
+                                <i class="fa-regular fa-clock me-1"></i>
+                                <?php echo date('d/m/Y H:i', strtotime($v['fecha_venta'])); ?>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark"><?php echo htmlspecialchars($v['nombre_tienda']); ?></div>
+                                <small class="text-muted"><?php echo htmlspecialchars($v['ciudad']); ?></small>
+                            </td>
+                            <td>
+                                <span class="pill-badge slate fw-bold">+<?php echo number_format($v['cantidad']); ?> unidades</span>
+                            </td>
+                            <td>$<?php echo number_format($v['precio_unitario'], 2); ?></td>
+                            <td class="fw-bold text-success">$<?php echo number_format($v['total'], 2); ?></td>
+                            <td class="small text-muted"><?php echo htmlspecialchars($v['notas'] ?: '—'); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <p class="mb-2">Aún no hay transacciones individuales registradas para este libro.</p>
+                            <a href="../ventas/crear.php?libro=<?php echo urlencode($libro['id_titulo']); ?>" class="btn-primary-action py-1 px-3 small">
+                                <i class="fa-solid fa-plus me-1"></i> Registrar la primera venta
+                            </a>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<?php require_once __DIR__ . '/../../includes/footer.php'; ?>
