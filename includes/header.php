@@ -185,9 +185,8 @@ if (!isset($active_page)) {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            position: relative;
+            z-index: 10;
         }
 
         .content-body {
@@ -507,16 +506,6 @@ if (!isset($active_page)) {
                     <a class="sidebar-link <?php echo ($active_page === 'ventas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/ventas/crear.php">
                         <i class="fa-solid fa-cart-shopping"></i>
                         <span>Registrar Venta</span>
-                    </a>
-                </li>
-            </ul>
-
-            <div class="nav-section-title mt-3">Diagnóstico</div>
-            <ul class="sidebar-nav">
-                <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'auditoria') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>auditoria.php">
-                        <i class="fa-solid fa-stethoscope"></i>
-                        <span>Auditoría del Sistema</span>
                     </a>
                 </li>
             </ul>

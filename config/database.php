@@ -123,18 +123,26 @@ class Database {
                   `ventas_anuales` INT DEFAULT 0,
                   `fecha_pub` DATE DEFAULT NULL,
                   `notas` TEXT DEFAULT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
             ");
 
-            // Insertar catálogo completo de libros con INSERT IGNORE para que ningún ID falte
+            // Insertar o actualizar catálogo de 8 libros reales de literatura universal y dominicana
             $this->conn->exec("
-                INSERT IGNORE INTO `titulos` (`id_titulo`, `titulo`, `tipo`, `id_pub`, `precio`, `avance`, `regalias`, `ventas_anuales`, `fecha_pub`, `notas`) VALUES
-                ('LIB001', 'Cien Años de Soledad', 'Novela', 'PUB02', 850.00, 5000.00, 15, 1240, '1967-05-30', 'Obra cumbre del realismo mágico por Gabriel García Márquez.'),
-                ('LIB002', 'La Mañosa', 'Novela', 'PUB01', 550.00, 1500.00, 10, 890, '1936-08-15', 'Novela dominicana clásica de Juan Bosch.'),
-                ('LIB003', 'Programación Orientada a Objetos en PHP 8', 'Tecnología', 'PUB03', 1200.00, 3000.00, 18, 450, '2023-03-10', 'Guía completa sobre diseño de software y POO moderna.'),
-                ('LIB004', 'Bases de Datos Relacionales y SQL Avanzado', 'Tecnología', 'PUB04', 1100.00, 2500.00, 12, 620, '2022-11-20', 'Teoría y práctica de MySQL, normalización y optimización.'),
-                ('LIB005', 'El Principito', 'Fábula', 'PUB05', 450.00, 1000.00, 10, 2100, '1943-04-06', 'Clásico universal de Antoine de Saint-Exupéry.'),
-                ('LIB006', 'Over', 'Novela', 'PUB01', 480.00, 1200.00, 10, 340, '1939-01-01', 'Relato realista de Ramón Marrero Aristy.');
+                INSERT INTO `titulos` (`id_titulo`, `titulo`, `tipo`, `id_pub`, `precio`, `avance`, `regalias`, `ventas_anuales`, `fecha_pub`, `notas`) VALUES
+                ('LIB001', 'Cien Años de Soledad', 'Novela', 'PUB02', 850.00, 5000.00, 15, 0, '1967-05-30', 'Obra cumbre del realismo mágico por Gabriel García Márquez.'),
+                ('LIB002', 'La Mañosa', 'Novela', 'PUB01', 550.00, 1500.00, 10, 0, '1936-08-15', 'Novela dominicana clásica de Juan Bosch.'),
+                ('LIB003', 'El Principito', 'Fábula', 'PUB05', 450.00, 1000.00, 10, 0, '1943-04-06', 'Clásico universal de Antoine de Saint-Exupéry.'),
+                ('LIB004', 'Don Quijote de la Mancha', 'Novela Clásica', 'PUB03', 950.00, 3000.00, 12, 0, '1605-01-16', 'Obra fundamental de la literatura universal por Miguel de Cervantes.'),
+                ('LIB005', 'Over', 'Novela', 'PUB01', 480.00, 1200.00, 10, 0, '1939-01-01', 'Novela social dominicana de Ramón Marrero Aristy.'),
+                ('LIB006', 'Hay un País en el Mundo', 'Poesía', 'PUB01', 380.00, 800.00, 10, 0, '1949-05-01', 'Poema cumbre de la literatura dominicana por Pedro Mir.'),
+                ('LIB007', 'Enriquillo', 'Novela Histórica', 'PUB02', 620.00, 1800.00, 10, 0, '1882-01-01', 'Gran novela indigenista dominicana de Manuel de Jesús Galván.'),
+                ('LIB008', 'La Fiesta del Chivo', 'Novela Histórica', 'PUB03', 890.00, 4000.00, 14, 0, '2000-03-01', 'Novela histórica de Mario Vargas Llosa ambientada en Santo Domingo.')
+                ON DUPLICATE KEY UPDATE 
+                    titulo = VALUES(titulo), 
+                    tipo = VALUES(tipo), 
+                    id_pub = VALUES(id_pub), 
+                    precio = VALUES(precio), 
+                    notas = VALUES(notas);
             ");
 
             // 4. Tabla de Historial de Ventas (Transacciones individuales)
@@ -150,24 +158,41 @@ class Database {
                   `notas` VARCHAR(255) DEFAULT NULL,
                   INDEX (`id_tienda`),
                   INDEX (`id_titulo`)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
             ");
 
+            // Normalizar cotejamientos de todas las tablas para evitar Error 1267 Collation Mix
+            $this->conn->exec("ALTER TABLE `publicadores` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $this->conn->exec("ALTER TABLE `tiendas` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $this->conn->exec("ALTER TABLE `titulos` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            $this->conn->exec("ALTER TABLE `ventas` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+
             // 5. GARANTÍA DE HISTORIAL Y ENTRELAZADO COMPLETO:
+            // Insertar transacciones realistas para cubrir cada libro y cada tienda
             $chkVnt = $this->conn->query("SELECT COUNT(*) FROM `ventas`");
-            if ((int)$chkVnt->fetchColumn() < 10) {
+            if ((int)$chkVnt->fetchColumn() < 12) {
                 $this->conn->exec("
                     INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`) VALUES
-                    ('TND01', 'LIB001', 25, 850.00, 21250.00, '2026-11-12 10:00:00', 'Lote inicial distribución Cuesta Lincoln'),
-                    ('TND02', 'LIB001', 15, 850.00, 12750.00, '2026-11-14 11:30:00', 'Venta en feria de Santiago'),
-                    ('TND02', 'LIB002', 30, 550.00, 16500.00, '2026-11-15 15:45:00', 'Pedido colegios del Cibao'),
-                    ('TND03', 'LIB003', 40, 1200.00, 48000.00, '2026-11-16 09:15:00', 'Adquisición Facultad de Ciencias UASD'),
-                    ('TND04', 'LIB004', 20, 1100.00, 22000.00, '2026-11-17 14:20:00', 'Venta corporativa zona este'),
-                    ('TND05', 'LIB005', 50, 450.00, 22500.00, '2026-11-18 16:00:00', 'Venta especial Zona Colonial'),
-                    ('TND01', 'LIB005', 35, 450.00, 15750.00, '2026-11-19 12:10:00', 'Festival de literatura juvenil'),
-                    ('TND05', 'LIB006', 15, 480.00, 7200.00, '2026-11-20 17:30:00', 'Exhibición histórica El Conde'),
-                    ('TND04', 'LIB002', 18, 550.00, 9900.00, '2026-11-21 11:00:00', 'Reposición sucursal San Isidro'),
-                    ('TND03', 'LIB004', 10, 1100.00, 11000.00, '2026-11-22 13:40:00', 'Taller de MySQL avanzado');
+                    ('TND01', 'LIB001', 25, 850.00, 21250.00, '2026-11-12 10:00:00', 'Lote distribución Cuesta Lincoln'),
+                    ('TND02', 'LIB001', 15, 850.00, 12750.00, '2026-11-14 11:30:00', 'Feria del Libro de Santiago'),
+                    ('TND05', 'LIB001', 10, 850.00, 8500.00, '2026-11-15 17:00:00', 'Venta a turistas Zona Colonial'),
+                    ('TND02', 'LIB002', 30, 550.00, 16500.00, '2026-11-15 15:45:00', 'Colegios del Cibao'),
+                    ('TND03', 'LIB002', 20, 550.00, 11000.00, '2026-11-16 10:30:00', 'Estudiantes de Letras UASD'),
+                    ('TND01', 'LIB003', 35, 450.00, 15750.00, '2026-11-16 12:10:00', 'Lectura juvenil Cuesta'),
+                    ('TND04', 'LIB003', 25, 450.00, 11250.00, '2026-11-17 14:20:00', 'Venta familiar sucursal Este'),
+                    ('TND02', 'LIB004', 12, 950.00, 11400.00, '2026-11-17 16:00:00', 'Edición conmemorativa Cervantes'),
+                    ('TND03', 'LIB004', 18, 950.00, 17100.00, '2026-11-18 11:15:00', 'Cátedra de Literatura Española'),
+                    ('TND05', 'LIB004', 8,  950.00, 7600.00,  '2026-11-18 18:00:00', 'Coleccionistas El Conde'),
+                    ('TND03', 'LIB005', 15, 480.00, 7200.00,  '2026-11-19 14:00:00', 'Historia dominicana UASD'),
+                    ('TND04', 'LIB005', 12, 480.00, 5760.00,  '2026-11-19 18:30:00', 'Novela histórica San Isidro'),
+                    ('TND01', 'LIB006', 40, 380.00, 15200.00, '2026-11-20 10:00:00', 'Recital de poesía nacional'),
+                    ('TND03', 'LIB006', 30, 380.00, 11400.00, '2026-11-20 15:20:00', 'Homenaje a Pedro Mir en UASD'),
+                    ('TND05', 'LIB006', 20, 380.00, 7600.00,  '2026-11-21 16:45:00', 'Edición de bolsillo El Conde'),
+                    ('TND02', 'LIB007', 22, 620.00, 13640.00, '2026-11-21 12:30:00', 'Lecturas clásicas Santiago'),
+                    ('TND04', 'LIB007', 18, 620.00, 11160.00, '2026-11-22 17:15:00', 'Club de lectura zona este'),
+                    ('TND01', 'LIB008', 28, 890.00, 24920.00, '2026-11-22 11:00:00', 'Bestseller de la semana'),
+                    ('TND04', 'LIB008', 16, 890.00, 14240.00, '2026-11-23 13:40:00', 'Sucursal La Sirena Este'),
+                    ('TND05', 'LIB008', 14, 890.00, 12460.00, '2026-11-23 19:00:00', 'Ruta histórica Zona Colonial');
                 ");
             }
 
@@ -175,7 +200,7 @@ class Database {
             $this->conn->exec("
                 UPDATE `titulos` t 
                 SET t.ventas_anuales = COALESCE(
-                    (SELECT SUM(v.cantidad) FROM `ventas` v WHERE v.id_titulo = t.id_titulo),
+                    (SELECT SUM(v.cantidad) FROM `ventas` v WHERE v.id_titulo COLLATE utf8mb4_unicode_ci = t.id_titulo COLLATE utf8mb4_unicode_ci),
                     0
                 );
             ");

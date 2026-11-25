@@ -69,6 +69,36 @@ class Venta {
     }
 
     /**
+     * Esta función permite eliminar una venta específica y resta automáticamente la cantidad del libro
+     */
+    public function delete(int $id_venta): bool {
+        try {
+            // Esta línea busca los datos de la venta antes de eliminarla para conocer el libro y la cantidad
+            $stmt = $this->db->prepare("SELECT id_titulo, cantidad FROM {$this->table} WHERE id_venta = :id LIMIT 1");
+            $stmt->execute([':id' => $id_venta]);
+            $venta = $stmt->fetch();
+
+            if ($venta) {
+                $idTitulo = $venta['id_titulo'];
+                $cantidad = (int)$venta['cantidad'];
+
+                // Esta línea borra el registro de la tabla de ventas
+                $del = $this->db->prepare("DELETE FROM {$this->table} WHERE id_venta = :id LIMIT 1");
+                $del->execute([':id' => $id_venta]);
+
+                // Esta línea resta la cantidad eliminada al acumulador del libro para mantener la concordancia
+                $upd = $this->db->prepare("UPDATE titulos SET ventas_anuales = GREATEST(0, ventas_anuales - :cant) WHERE id_titulo = :id");
+                $upd->execute([':cant' => $cantidad, ':id' => $idTitulo]);
+
+                return true;
+            }
+            return false;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    /**
      * Esta función consulta el historial de ventas específico de un libro
      */
     public function getHistorialByTitulo(string $id_titulo): array {

@@ -108,6 +108,14 @@ require_once __DIR__ . '/../../includes/header.php';
     </div>
 </div>
 
+<!-- Alerta de éxito al eliminar una venta -->
+<?php if (isset($_GET['msg']) && $_GET['msg'] === 'venta_eliminada'): ?>
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+        <i class="fa-solid fa-circle-check me-2"></i> Venta eliminada con éxito. Se restó automáticamente del total de copias vendidas.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<?php endif; ?>
+
 <!-- Tabla del Historial de Ventas -->
 <div class="surface-card">
     <div class="surface-header">
@@ -123,6 +131,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     <th>Precio Unitario</th>
                     <th>Total Recaudado</th>
                     <th>Notas</th>
+                    <th class="text-end">Acción</th>
                 </tr>
             </thead>
             <tbody>
@@ -143,15 +152,20 @@ require_once __DIR__ . '/../../includes/header.php';
                             <td>$<?php echo number_format($v['precio_unitario'], 2); ?></td>
                             <td class="fw-bold text-success">$<?php echo number_format($v['total'], 2); ?></td>
                             <td class="small text-muted"><?php echo htmlspecialchars($v['notas'] ?: '—'); ?></td>
+                            <td class="text-end">
+                                <a href="../ventas/eliminar.php?id=<?php echo $v['id_venta']; ?>&return=libro&ref=<?php echo urlencode($libro['id_titulo']); ?>" 
+                                   class="btn-icon-action danger" 
+                                   onclick="return confirm('¿Seguro que deseas eliminar esta venta de <?php echo $v['cantidad']; ?> ejemplares?');" 
+                                   title="Eliminar esta venta">
+                                    <i class="fa-solid fa-trash"></i>
+                                </a>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5 text-muted">
-                            <p class="mb-2">Aún no hay transacciones individuales registradas para este libro.</p>
-                            <a href="../ventas/crear.php?libro=<?php echo urlencode($libro['id_titulo']); ?>" class="btn-primary-action py-1 px-3 small">
-                                <i class="fa-solid fa-plus me-1"></i> Registrar la primera venta
-                            </a>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <p class="mb-0">Aún no hay transacciones individuales registradas para este libro.</p>
                         </td>
                     </tr>
                 <?php endif; ?>
