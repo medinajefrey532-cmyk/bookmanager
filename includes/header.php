@@ -69,7 +69,7 @@ if (!isset($active_page)) {
             padding: 1.5rem 1.25rem;
             display: flex;
             flex-direction: column;
-            z-index: 1050;
+            z-index: 1070;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -191,7 +191,7 @@ if (!isset($active_page)) {
             justify-content: space-between;
             position: sticky;
             top: 0;
-            z-index: 1020;
+            z-index: 1060;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
 

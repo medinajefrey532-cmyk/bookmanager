@@ -158,7 +158,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
             <!-- Contenedor con scroll interno para mostrar ~5 registros y no alargar hacia abajo -->
-            <div class="table-responsive flex-grow-1" style="max-height: 320px; overflow-y: auto;">
+            <div class="table-responsive flex-grow-1" style="max-height: 360px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaLibrosDashboard">
                     <thead class="sticky-top bg-white">
                         <tr>
@@ -229,7 +229,7 @@ require_once __DIR__ . '/includes/header.php';
                 </div>
             </div>
             <!-- Contenedor con scroll interno para mostrar ~5 sucursales y no alargar hacia abajo -->
-            <div class="table-responsive flex-grow-1" style="max-height: 320px; overflow-y: auto;">
+            <div class="table-responsive flex-grow-1" style="max-height: 360px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaTiendasDashboard">
                     <thead class="sticky-top bg-white">
                         <tr>
@@ -287,7 +287,7 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
     <!-- Contenedor con scroll interno para mostrar ~5 ventas y no alargar hacia abajo -->
-    <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
+    <div class="table-responsive" style="max-height: 330px; overflow-y: auto;">
         <table class="table table-minimal align-middle">
             <thead class="sticky-top bg-white">
                 <tr>
