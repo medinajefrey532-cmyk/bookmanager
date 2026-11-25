@@ -41,11 +41,6 @@ require_once __DIR__ . '/../../includes/header.php';
         <p class="text-secondary small mb-0">Listado de sucursales y puntos de venta autorizados.</p>
     </div>
     <div class="d-flex align-items-center gap-2">
-        <!-- Botón para registrar venta directa -->
-        <a href="../ventas/crear.php" class="btn-secondary-action">
-            <i class="fa-solid fa-cart-shopping fa-xs"></i>
-            <span>Registrar Venta</span>
-        </a>
         <!-- Este botón lleva al formulario para registrar una nueva tienda -->
         <a href="crear.php" class="btn-primary-action">
             <i class="fa-solid fa-plus fa-xs"></i>

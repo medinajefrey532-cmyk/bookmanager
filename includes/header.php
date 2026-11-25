@@ -70,6 +70,10 @@ if (!isset($active_page)) {
             display: flex;
             flex-direction: column;
             z-index: 1050;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
             transition: transform 0.25s ease-in-out;
         }
 
@@ -185,8 +189,10 @@ if (!isset($active_page)) {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            position: relative;
-            z-index: 10;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
 
         .content-body {
@@ -539,6 +545,14 @@ if (!isset($active_page)) {
                     <a href="<?php echo $base_url; ?>views/ventas/crear.php" class="btn-primary-action" title="Registrar una nueva venta">
                         <i class="fa-solid fa-cart-shopping fa-xs"></i>
                         <span>+ Vender</span>
+                    </a>
+                    <a href="<?php echo $base_url; ?>views/titulos/crear.php" class="btn-secondary-action" title="Registrar un nuevo libro">
+                        <i class="fa-solid fa-book fa-xs"></i>
+                        <span>+ Registrar Libro</span>
+                    </a>
+                    <a href="<?php echo $base_url; ?>views/tiendas/crear.php" class="btn-secondary-action" title="Registrar una nueva tienda">
+                        <i class="fa-solid fa-store fa-xs"></i>
+                        <span>+ Registrar Tienda</span>
                     </a>
                 </div>
             </header>

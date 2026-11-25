@@ -86,12 +86,6 @@ require_once __DIR__ . '/includes/header.php';
         <h1 class="h4 fw-bold mb-1">Panel de Control</h1>
         <p class="text-secondary small mb-0">Métricas en tiempo real del inventario, ventas y sucursales.</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
-        <a href="views/ventas/crear.php" class="btn-primary-action">
-            <i class="fa-solid fa-cart-shopping fa-xs"></i>
-            <span>+ Registrar Venta</span>
-        </a>
-    </div>
 </div>
 
 <!-- Alertas del sistema -->
@@ -163,10 +157,10 @@ require_once __DIR__ . '/includes/header.php';
                     <a href="views/titulos/index.php" class="btn-secondary-action py-1 px-2 small">Ver catálogo</a>
                 </div>
             </div>
-            <!-- Contenedor responsivo sin scroll interno molesto -->
-            <div class="table-responsive flex-grow-1">
+            <!-- Contenedor con scroll interno para mostrar ~5 registros y no alargar hacia abajo -->
+            <div class="table-responsive flex-grow-1" style="max-height: 320px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaLibrosDashboard">
-                    <thead class="bg-white">
+                    <thead class="sticky-top bg-white">
                         <tr>
                             <th>Título</th>
                             <th>Género</th>
@@ -234,10 +228,10 @@ require_once __DIR__ . '/includes/header.php';
                     <a href="views/tiendas/index.php" class="btn-secondary-action py-1 px-2 small">Ver todas</a>
                 </div>
             </div>
-            <!-- Contenedor responsivo sin scroll interno molesto -->
-            <div class="table-responsive flex-grow-1">
+            <!-- Contenedor con scroll interno para mostrar ~5 sucursales y no alargar hacia abajo -->
+            <div class="table-responsive flex-grow-1" style="max-height: 320px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaTiendasDashboard">
-                    <thead class="bg-white">
+                    <thead class="sticky-top bg-white">
                         <tr>
                             <th>Sucursal</th>
                             <th>Ubicación</th>
@@ -292,10 +286,10 @@ require_once __DIR__ . '/includes/header.php';
             <small class="text-muted">Registro en tiempo real de transacciones por sucursal y libro.</small>
         </div>
     </div>
-    <!-- Contenedor responsivo de transacciones recientes -->
-    <div class="table-responsive">
+    <!-- Contenedor con scroll interno para mostrar ~5 ventas y no alargar hacia abajo -->
+    <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
         <table class="table table-minimal align-middle">
-            <thead class="bg-white">
+            <thead class="sticky-top bg-white">
                 <tr>
                     <th>Fecha / Hora</th>
                     <th>Libro Vendido</th>
