@@ -78,8 +78,8 @@ class Venta {
                            COALESCE(t.nombre_tienda, v.id_tienda) AS nombre_tienda, 
                            COALESCE(t.ciudad, '') AS ciudad
                     FROM {$this->table} v
-                    LEFT JOIN tiendas t ON v.id_tienda = t.id_tienda
-                    WHERE v.id_titulo = :id
+                    LEFT JOIN tiendas t ON v.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
+                    WHERE v.id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
                     ORDER BY v.fecha_venta DESC";
 
             $stmt = $this->db->prepare($sql);
@@ -90,12 +90,12 @@ class Venta {
             }
             
             // Consulta de respaldo directa
-            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo = :id ORDER BY id_venta DESC");
+            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
             $stmt2->execute([':id' => $id]);
             return $stmt2->fetchAll() ?: [];
         } catch (Exception $e) {
             try {
-                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo = :id ORDER BY id_venta DESC");
+                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
                 $stmt2->execute([':id' => $id]);
                 return $stmt2->fetchAll() ?: [];
             } catch (Exception $e2) {
@@ -114,8 +114,8 @@ class Venta {
                            COALESCE(b.titulo, v.id_titulo) AS titulo, 
                            COALESCE(b.tipo, 'General') AS tipo
                     FROM {$this->table} v
-                    LEFT JOIN titulos b ON v.id_titulo = b.id_titulo
-                    WHERE v.id_tienda = :id
+                    LEFT JOIN titulos b ON v.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
+                    WHERE v.id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
                     ORDER BY v.fecha_venta DESC";
 
             $stmt = $this->db->prepare($sql);
@@ -126,12 +126,12 @@ class Venta {
             }
 
             // Consulta de respaldo directa
-            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda = :id ORDER BY id_venta DESC");
+            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
             $stmt2->execute([':id' => $id]);
             return $stmt2->fetchAll() ?: [];
         } catch (Exception $e) {
             try {
-                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda = :id ORDER BY id_venta DESC");
+                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
                 $stmt2->execute([':id' => $id]);
                 return $stmt2->fetchAll() ?: [];
             } catch (Exception $e2) {
@@ -150,8 +150,8 @@ class Venta {
                            COALESCE(t.nombre_tienda, v.id_tienda) AS nombre_tienda, 
                            COALESCE(b.titulo, v.id_titulo) AS titulo
                     FROM {$this->table} v
-                    LEFT JOIN tiendas t ON v.id_tienda = t.id_tienda
-                    LEFT JOIN titulos b ON v.id_titulo = b.id_titulo
+                    LEFT JOIN tiendas t ON v.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
+                    LEFT JOIN titulos b ON v.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
                     ORDER BY v.fecha_venta DESC
                     LIMIT {$safeLimit}";
 

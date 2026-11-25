@@ -51,12 +51,11 @@ class Titulo {
 
     public function getAll(): array {
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, 
-                       COALESCE((SELECT SUM(v.cantidad) FROM ventas v WHERE v.id_titulo = t.id_titulo), t.ventas_anuales, 0) AS ventas_anuales,
+                       t.avance, t.regalias, t.ventas_anuales,
                        t.fecha_pub, t.notas,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
-                LEFT JOIN publicadores p ON t.id_pub = p.id_pub
+                LEFT JOIN publicadores p ON t.id_pub COLLATE utf8mb4_unicode_ci = p.id_pub COLLATE utf8mb4_unicode_ci
                 ORDER BY t.titulo ASC";
 
         $stmt = $this->db->prepare($sql);
@@ -66,12 +65,11 @@ class Titulo {
 
     public function getById(string $id): ?array {
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, 
-                       COALESCE((SELECT SUM(v.cantidad) FROM ventas v WHERE v.id_titulo = t.id_titulo), t.ventas_anuales, 0) AS ventas_anuales,
+                       t.avance, t.regalias, t.ventas_anuales,
                        t.fecha_pub, t.notas,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
-                LEFT JOIN publicadores p ON t.id_pub = p.id_pub
+                LEFT JOIN publicadores p ON t.id_pub COLLATE utf8mb4_unicode_ci = p.id_pub COLLATE utf8mb4_unicode_ci
                 WHERE t.id_titulo = :id 
                 LIMIT 1";
 

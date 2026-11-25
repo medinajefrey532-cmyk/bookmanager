@@ -30,6 +30,7 @@ class Database {
         try {
             $dsn = "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=" . $this->charset;
             $this->conn = new PDO($dsn, $this->username, $this->password, $options);
+            $this->conn->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
             
             // Garantiza que todas las tablas y datos entrelazados existan
             $this->ensureAllTablesAndHistory();
@@ -40,6 +41,7 @@ class Database {
             try {
                 $dsnLocal = "mysql:host=127.0.0.1;dbname=dblibreria;charset=" . $this->charset;
                 $this->conn = new PDO($dsnLocal, "root", "", $options);
+                $this->conn->exec("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci");
                 $this->ensureAllTablesAndHistory();
                 return $this->conn;
             } catch (PDOException $eLocal) {
@@ -57,6 +59,14 @@ class Database {
      */
     public function ensureAllTablesAndHistory(): void {
         try {
+            // Normalizar cotejamiento a utf8mb4_unicode_ci en todas las tablas para evitar errores de collation 1267
+            try {
+                $this->conn->exec("ALTER TABLE `publicadores` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $this->conn->exec("ALTER TABLE `tiendas` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $this->conn->exec("ALTER TABLE `titulos` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+                $this->conn->exec("ALTER TABLE `ventas` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            } catch (Exception $e) {}
+
             // 1. Tabla de Publicadores (Editoriales)
             $this->conn->exec("
                 CREATE TABLE IF NOT EXISTS `publicadores` (
