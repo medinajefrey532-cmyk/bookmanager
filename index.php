@@ -157,8 +157,8 @@ require_once __DIR__ . '/includes/header.php';
                     <a href="views/titulos/index.php" class="btn-secondary-action py-1 px-2 small">Ver catálogo</a>
                 </div>
             </div>
-            <!-- Contenedor con scroll interno para mostrar ~5 registros y no alargar hacia abajo -->
-            <div class="table-responsive flex-grow-1" style="max-height: 360px; overflow-y: auto;">
+            <!-- Contenedor con scroll interno que se activa cuando hay desborde hacia el footer -->
+            <div class="table-responsive flex-grow-1" style="max-height: 480px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaLibrosDashboard">
                     <thead class="sticky-top bg-white">
                         <tr>
@@ -228,8 +228,8 @@ require_once __DIR__ . '/includes/header.php';
                     <a href="views/tiendas/index.php" class="btn-secondary-action py-1 px-2 small">Ver todas</a>
                 </div>
             </div>
-            <!-- Contenedor con scroll interno para mostrar ~5 sucursales y no alargar hacia abajo -->
-            <div class="table-responsive flex-grow-1" style="max-height: 360px; overflow-y: auto;">
+            <!-- Contenedor con scroll interno que se activa cuando hay desborde hacia el footer -->
+            <div class="table-responsive flex-grow-1" style="max-height: 480px; overflow-y: auto;">
                 <table class="table table-minimal align-middle" id="tablaTiendasDashboard">
                     <thead class="sticky-top bg-white">
                         <tr>

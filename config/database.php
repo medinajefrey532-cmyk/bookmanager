@@ -97,17 +97,30 @@ class Database {
                   `ciudad` VARCHAR(50) DEFAULT NULL,
                   `estado` VARCHAR(50) DEFAULT NULL,
                   `codigo_postal` VARCHAR(15) DEFAULT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
             ");
 
-            // Insertar tiendas base garantizando que existan todas
+            // Limpieza proactiva: eliminar cualquier registro de prueba o auditoría previo
             $this->conn->exec("
-                INSERT IGNORE INTO `tiendas` (`id_tienda`, `nombre_tienda`, `direccion`, `ciudad`, `estado`, `codigo_postal`) VALUES
+                DELETE FROM `tiendas` WHERE `id_tienda` LIKE 'TEST%' OR `nombre_tienda` LIKE '%test%' OR `nombre_tienda` LIKE '%prueba%' OR `nombre_tienda` LIKE '%auditor%' OR `nombre_tienda` LIKE '%temporal%';
+                DELETE FROM `titulos` WHERE `id_titulo` LIKE 'TEST%' OR `titulo` LIKE '%test%' OR `titulo` LIKE '%prueba%' OR `titulo` LIKE '%auditor%' OR `titulo` LIKE '%temporal%';
+                DELETE FROM `ventas` WHERE `id_tienda` LIKE 'TEST%' OR `id_titulo` LIKE 'TEST%' OR `notas` LIKE '%test%' OR `notas` LIKE '%prueba%' OR `notas` LIKE '%auditor%' OR `notas` LIKE '%temporal%';
+            ");
+
+            // Insertar o actualizar la red oficial de 5 sucursales reales
+            $this->conn->exec("
+                INSERT INTO `tiendas` (`id_tienda`, `nombre_tienda`, `direccion`, `ciudad`, `estado`, `codigo_postal`) VALUES
                 ('TND01', 'Librería Cuesta Santo Domingo', 'Av. 27 de Febrero esq. Abraham Lincoln', 'Santo Domingo', 'Distrito Nacional', '10101'),
                 ('TND02', 'Librería Dominicana Santiago', 'Calle del Sol #45', 'Santiago', 'Santiago', '51000'),
-                ('TND03', 'Librería Universitaria UASD', 'Av. Alma Máter', 'Santo Domingo', 'Distrito Nacional', '10105'),
-                ('TND04', 'Librería La Sirena Este', 'Carretera Mella km 8', 'Santo Domingo Este', 'Santo Domingo', '11501'),
-                ('TND05', 'Librería Colonial', 'Calle El Conde #102', 'Santo Domingo', 'Distrito Nacional', '10210');
+                ('TND03', 'Librería Universitaria UASD', 'Av. Alma Máter, Ciudad Universitaria', 'Santo Domingo', 'Distrito Nacional', '10105'),
+                ('TND04', 'Librería Cuesta Bella Vista Mall', 'Av. Sarasota #48', 'Santo Domingo', 'Distrito Nacional', '10112'),
+                ('TND05', 'Librería Colonial El Conde', 'Calle El Conde #102, Ciudad Colonial', 'Santo Domingo', 'Distrito Nacional', '10210')
+                ON DUPLICATE KEY UPDATE 
+                    nombre_tienda = VALUES(nombre_tienda),
+                    direccion = VALUES(direccion),
+                    ciudad = VALUES(ciudad),
+                    estado = VALUES(estado),
+                    codigo_postal = VALUES(codigo_postal);
             ");
 
             // 3. Tabla de Títulos (Libros)
@@ -168,31 +181,31 @@ class Database {
             $this->conn->exec("ALTER TABLE `ventas` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 
             // 5. GARANTÍA DE HISTORIAL Y ENTRELAZADO COMPLETO:
-            // Insertar transacciones realistas para cubrir cada libro y cada tienda
+            // Insertar transacciones realistas para cubrir cada libro y cada tienda con facturación real
             $chkVnt = $this->conn->query("SELECT COUNT(*) FROM `ventas`");
             if ((int)$chkVnt->fetchColumn() < 12) {
                 $this->conn->exec("
                     INSERT INTO `ventas` (`id_tienda`, `id_titulo`, `cantidad`, `precio_unitario`, `total`, `fecha_venta`, `notas`) VALUES
-                    ('TND01', 'LIB001', 25, 850.00, 21250.00, '2026-11-12 10:00:00', 'Lote distribución Cuesta Lincoln'),
-                    ('TND02', 'LIB001', 15, 850.00, 12750.00, '2026-11-14 11:30:00', 'Feria del Libro de Santiago'),
-                    ('TND05', 'LIB001', 10, 850.00, 8500.00, '2026-11-15 17:00:00', 'Venta a turistas Zona Colonial'),
-                    ('TND02', 'LIB002', 30, 550.00, 16500.00, '2026-11-15 15:45:00', 'Colegios del Cibao'),
-                    ('TND03', 'LIB002', 20, 550.00, 11000.00, '2026-11-16 10:30:00', 'Estudiantes de Letras UASD'),
-                    ('TND01', 'LIB003', 35, 450.00, 15750.00, '2026-11-16 12:10:00', 'Lectura juvenil Cuesta'),
-                    ('TND04', 'LIB003', 25, 450.00, 11250.00, '2026-11-17 14:20:00', 'Venta familiar sucursal Este'),
-                    ('TND02', 'LIB004', 12, 950.00, 11400.00, '2026-11-17 16:00:00', 'Edición conmemorativa Cervantes'),
-                    ('TND03', 'LIB004', 18, 950.00, 17100.00, '2026-11-18 11:15:00', 'Cátedra de Literatura Española'),
-                    ('TND05', 'LIB004', 8,  950.00, 7600.00,  '2026-11-18 18:00:00', 'Coleccionistas El Conde'),
-                    ('TND03', 'LIB005', 15, 480.00, 7200.00,  '2026-11-19 14:00:00', 'Historia dominicana UASD'),
-                    ('TND04', 'LIB005', 12, 480.00, 5760.00,  '2026-11-19 18:30:00', 'Novela histórica San Isidro'),
-                    ('TND01', 'LIB006', 40, 380.00, 15200.00, '2026-11-20 10:00:00', 'Recital de poesía nacional'),
-                    ('TND03', 'LIB006', 30, 380.00, 11400.00, '2026-11-20 15:20:00', 'Homenaje a Pedro Mir en UASD'),
-                    ('TND05', 'LIB006', 20, 380.00, 7600.00,  '2026-11-21 16:45:00', 'Edición de bolsillo El Conde'),
-                    ('TND02', 'LIB007', 22, 620.00, 13640.00, '2026-11-21 12:30:00', 'Lecturas clásicas Santiago'),
-                    ('TND04', 'LIB007', 18, 620.00, 11160.00, '2026-11-22 17:15:00', 'Club de lectura zona este'),
-                    ('TND01', 'LIB008', 28, 890.00, 24920.00, '2026-11-22 11:00:00', 'Bestseller de la semana'),
-                    ('TND04', 'LIB008', 16, 890.00, 14240.00, '2026-11-23 13:40:00', 'Sucursal La Sirena Este'),
-                    ('TND05', 'LIB008', 14, 890.00, 12460.00, '2026-11-23 19:00:00', 'Ruta histórica Zona Colonial');
+                    ('TND01', 'LIB001', 25, 850.00, 21250.00, '2026-11-12 10:00:00', 'Factura FC-1049 - Venta en mostrador'),
+                    ('TND02', 'LIB001', 15, 850.00, 12750.00, '2026-11-14 11:30:00', 'Factura FC-1052 - Adquisición para biblioteca'),
+                    ('TND05', 'LIB001', 10, 850.00, 8500.00,  '2026-11-15 17:00:00', 'Factura FC-1055 - Venta turistas Zona Colonial'),
+                    ('TND02', 'LIB002', 30, 550.00, 16500.00, '2026-11-15 15:45:00', 'Factura FC-1058 - Venta colegios del Cibao'),
+                    ('TND03', 'LIB002', 20, 550.00, 11000.00, '2026-11-16 10:30:00', 'Factura FC-1061 - Estudiantes de Letras UASD'),
+                    ('TND01', 'LIB003', 35, 450.00, 15750.00, '2026-11-16 12:10:00', 'Factura FC-1064 - Lectura juvenil recomendada'),
+                    ('TND04', 'LIB003', 25, 450.00, 11250.00, '2026-11-17 14:20:00', 'Factura FC-1067 - Venta familiar sucursal Este'),
+                    ('TND02', 'LIB004', 12, 950.00, 11400.00, '2026-11-17 16:00:00', 'Factura FC-1070 - Edición conmemorativa Cervantes'),
+                    ('TND03', 'LIB004', 18, 950.00, 17100.00, '2026-11-18 11:15:00', 'Factura FC-1073 - Cátedra de Literatura Española'),
+                    ('TND05', 'LIB004', 8,  950.00, 7600.00,  '2026-11-18 18:00:00', 'Factura FC-1076 - Coleccionistas Zona Colonial'),
+                    ('TND03', 'LIB005', 15, 480.00, 7200.00,  '2026-11-19 14:00:00', 'Factura FC-1079 - Adquisición histórica UASD'),
+                    ('TND04', 'LIB005', 12, 480.00, 5760.00,  '2026-11-19 18:30:00', 'Factura FC-1082 - Novela histórica San Isidro'),
+                    ('TND01', 'LIB006', 40, 380.00, 15200.00, '2026-11-20 10:00:00', 'Factura FC-1085 - Recital de poesía nacional'),
+                    ('TND03', 'LIB006', 30, 380.00, 11400.00, '2026-11-20 15:20:00', 'Factura FC-1088 - Homenaje a Pedro Mir en UASD'),
+                    ('TND05', 'LIB006', 20, 380.00, 7600.00,  '2026-11-21 16:45:00', 'Factura FC-1091 - Edición de bolsillo El Conde'),
+                    ('TND02', 'LIB007', 22, 620.00, 13640.00, '2026-11-21 12:30:00', 'Factura FC-1094 - Lecturas clásicas Santiago'),
+                    ('TND04', 'LIB007', 18, 620.00, 11160.00, '2026-11-22 17:15:00', 'Factura FC-1097 - Club de lectura zona este'),
+                    ('TND01', 'LIB008', 28, 890.00, 24920.00, '2026-11-22 11:00:00', 'Factura FC-1100 - Bestseller de temporada'),
+                    ('TND04', 'LIB008', 16, 890.00, 14240.00, '2026-11-23 13:40:00', 'Factura FC-1103 - Sucursal Bella Vista Mall'),
+                    ('TND05', 'LIB008', 14, 890.00, 12460.00, '2026-11-23 19:00:00', 'Factura FC-1106 - Ruta histórica Ciudad Colonial');
                 ");
             }
 

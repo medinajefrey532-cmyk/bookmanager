@@ -82,9 +82,10 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="text" class="table-search-input" placeholder="Buscar por título o editorial..." data-table-search="#tablaCatalogoLibros">
         </div>
     </div>
-    <div class="table-responsive">
+    <!-- Contenedor responsivo con scroll que se activa antes de llegar al footer -->
+    <div class="table-responsive" style="max-height: calc(100vh - 280px); overflow-y: auto;">
         <table class="table table-minimal align-middle" id="tablaCatalogoLibros">
-            <thead>
+            <thead class="sticky-top bg-white">
                 <tr>
                     <th style="width: 60px;">Portada</th>
                     <th>Título de la Obra</th>

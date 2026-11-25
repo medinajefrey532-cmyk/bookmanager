@@ -82,9 +82,10 @@ require_once __DIR__ . '/../../includes/header.php';
             <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." data-table-search="#tablaSucursalesTiendas">
         </div>
     </div>
-    <div class="table-responsive">
+    <!-- Contenedor responsivo con scroll que se activa antes de llegar al footer -->
+    <div class="table-responsive" style="max-height: calc(100vh - 280px); overflow-y: auto;">
         <table class="table table-minimal align-middle" id="tablaSucursalesTiendas">
-            <thead>
+            <thead class="sticky-top bg-white">
                 <tr>
                     <th style="width: 80px;">Código</th>
                     <th>Nombre de la Tienda</th>
