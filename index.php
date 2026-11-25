@@ -153,8 +153,8 @@ require_once __DIR__ . '/includes/header.php';
      TABLAS DE INVENTARIO Y SUCURSALES (PARTE SUPERIOR CON SCROLL COMPACTO)
      ======================================================================== -->
 <div class="row g-4 mb-4">
-    <!-- Tabla 1: Inventario de Libros -->
-    <div class="col-12 col-lg-7">
+    <!-- Tabla 1: Inventario de Libros (col-lg-8 para visualización óptima) -->
+    <div class="col-12 col-lg-8">
         <div class="surface-card h-100 d-flex flex-column">
             <div class="surface-header">
                 <h2 class="surface-title">Libros en Inventario</h2>
@@ -224,8 +224,8 @@ require_once __DIR__ . '/includes/header.php';
         </div>
     </div>
 
-    <!-- Tabla 2: Red de Sucursales -->
-    <div class="col-12 col-lg-5">
+    <!-- Tabla 2: Red de Sucursales (col-lg-4 para balance perfecto) -->
+    <div class="col-12 col-lg-4">
         <div class="surface-card h-100 d-flex flex-column">
             <div class="surface-header">
                 <h2 class="surface-title">Red de Sucursales</h2>

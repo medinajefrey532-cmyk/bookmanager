@@ -536,17 +536,9 @@ if (!isset($active_page)) {
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <a href="<?php echo $base_url; ?>views/ventas/crear.php" class="btn-primary-action">
+                    <a href="<?php echo $base_url; ?>views/ventas/crear.php" class="btn-primary-action" title="Registrar una nueva venta">
                         <i class="fa-solid fa-cart-shopping fa-xs"></i>
-                        <span class="d-none d-sm-inline">+ Vender</span>
-                    </a>
-                    <a href="<?php echo $base_url; ?>views/titulos/crear.php" class="btn-secondary-action">
-                        <i class="fa-solid fa-plus fa-xs"></i>
-                        <span class="d-none d-sm-inline">Nuevo Libro</span>
-                    </a>
-                    <a href="<?php echo $base_url; ?>views/tiendas/crear.php" class="btn-secondary-action">
-                        <i class="fa-solid fa-plus fa-xs"></i>
-                        <span class="d-none d-sm-inline">Nueva Tienda</span>
+                        <span>+ Vender</span>
                     </a>
                 </div>
             </header>
