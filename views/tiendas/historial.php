@@ -69,7 +69,7 @@ require_once __DIR__ . '/../../includes/header.php';
         <p class="text-secondary small mb-0">
             <i class="fa-solid fa-location-dot me-1 text-muted"></i>
             <?php echo htmlspecialchars($tienda['ciudad'] . ($tienda['estado'] ? ', ' . $tienda['estado'] : '')); ?>
-            &bull; <?php echo htmlspecialchars($tienda['direccion'] ?: 'Sin dirección registrada'); ?>
+            &bull; <?php echo htmlspecialchars($tienda['direcc_tienda'] ?: 'Sin dirección registrada'); ?>
         </p>
     </div>
     <div class="d-flex align-items-center gap-2">
@@ -123,12 +123,12 @@ require_once __DIR__ . '/../../includes/header.php';
             <thead>
                 <tr>
                     <th>Fecha / Hora</th>
+                    <th>N° Orden</th>
                     <th>Libro Vendido</th>
                     <th>Género</th>
                     <th>Cantidad</th>
-                    <th>Precio</th>
-                    <th>Total Recaudado</th>
-                    <th>Notas</th>
+                    <th>Descuento</th>
+                    <th>Total</th>
                     <th class="text-end">Acción</th>
                 </tr>
             </thead>
@@ -140,6 +140,9 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <i class="fa-regular fa-clock me-1"></i>
                                 <?php echo date('d/m/Y H:i', strtotime($v['fecha_venta'])); ?>
                             </td>
+                            <td class="font-monospace small text-secondary">
+                                <?php echo htmlspecialchars($v['num_orden']); ?>
+                            </td>
                             <td>
                                 <div class="fw-semibold text-dark"><?php echo htmlspecialchars($v['titulo']); ?></div>
                             </td>
@@ -149,11 +152,10 @@ require_once __DIR__ . '/../../includes/header.php';
                             <td>
                                 <span class="pill-badge emerald fw-bold">+<?php echo number_format($v['cantidad']); ?> u.</span>
                             </td>
-                            <td>$<?php echo number_format($v['precio_unitario'], 2); ?></td>
+                            <td class="small text-muted"><?php echo (int)$v['descuento']; ?>%</td>
                             <td class="fw-bold text-success">$<?php echo number_format($v['total'], 2); ?></td>
-                            <td class="small text-muted"><?php echo htmlspecialchars($v['notas'] ?: '—'); ?></td>
                             <td class="text-end">
-                                <a href="../ventas/eliminar.php?id=<?php echo $v['id_venta']; ?>&return=tienda&ref=<?php echo urlencode($tienda['id_tienda']); ?>" 
+                                <a href="../ventas/eliminar.php?tienda=<?php echo urlencode($v['id_tienda']); ?>&orden=<?php echo urlencode($v['num_orden']); ?>&titulo=<?php echo urlencode($v['id_titulo']); ?>&return=tienda&ref=<?php echo urlencode($tienda['id_tienda']); ?>" 
                                    class="btn-icon-action danger" 
                                    onclick="return confirm('¿Seguro que deseas eliminar esta venta?');" 
                                    title="Eliminar esta venta">

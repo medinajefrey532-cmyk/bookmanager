@@ -1,7 +1,6 @@
 <?php
 /**
  * Vista: Crear Tienda (CRUD - Crear)
- * Minimalist Edition
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../models/Tienda.php';
@@ -12,24 +11,28 @@ $tiendaModel = new Tienda($db);
 
 $errores = [];
 $valores = [
-    'id_tienda' => '',
+    'id_tienda'     => '',
     'nombre_tienda' => '',
-    'direccion' => '',
-    'ciudad' => '',
-    'estado' => '',
-    'codigo_postal' => ''
+    'direcc_tienda' => '',
+    'ciudad'        => '',
+    'estado'        => '',
+    'pais'          => 'USA',
+    'cod_postal'    => '',
+    'terminos'      => 'Net 30'
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $valores['id_tienda'] = trim($_POST['id_tienda'] ?? '');
+    $valores['id_tienda']     = trim($_POST['id_tienda'] ?? '');
     $valores['nombre_tienda'] = trim($_POST['nombre_tienda'] ?? '');
-    $valores['direccion'] = trim($_POST['direccion'] ?? '');
-    $valores['ciudad'] = trim($_POST['ciudad'] ?? '');
-    $valores['estado'] = trim($_POST['estado'] ?? '');
-    $valores['codigo_postal'] = trim($_POST['codigo_postal'] ?? '');
+    $valores['direcc_tienda'] = trim($_POST['direcc_tienda'] ?? '');
+    $valores['ciudad']        = trim($_POST['ciudad'] ?? '');
+    $valores['estado']        = trim($_POST['estado'] ?? '');
+    $valores['pais']          = trim($_POST['pais'] ?? 'USA');
+    $valores['cod_postal']    = trim($_POST['cod_postal'] ?? '');
+    $valores['terminos']      = trim($_POST['terminos'] ?? 'Net 30');
 
     if (empty($valores['id_tienda'])) {
-        $errores[] = "El código / ID de la tienda es obligatorio.";
+        $errores[] = "El código / ID de la tienda es obligatorio (máximo 4 caracteres).";
     } elseif ($tiendaModel->exists($valores['id_tienda'])) {
         $errores[] = "Ya existe una tienda con el código '{$valores['id_tienda']}'.";
     }
@@ -83,38 +86,50 @@ require_once __DIR__ . '/../../includes/header.php';
                 <div class="row g-3">
                     <div class="col-md-4 minimal-form-group">
                         <label class="minimal-label">Código ID <span class="text-danger">*</span></label>
-                        <input type="text" class="minimal-input" name="id_tienda" placeholder="Ej: TND06" maxlength="10" 
+                        <input type="text" class="minimal-input" name="id_tienda" placeholder="Ej: 9010" maxlength="4" 
                                value="<?php echo htmlspecialchars($valores['id_tienda']); ?>" required>
                     </div>
 
                     <div class="col-md-8 minimal-form-group">
                         <label class="minimal-label">Nombre de la Tienda <span class="text-danger">*</span></label>
-                        <input type="text" class="minimal-input" name="nombre_tienda" placeholder="Ej: Librería Central" maxlength="100" 
+                        <input type="text" class="minimal-input" name="nombre_tienda" placeholder="Ej: Librería Central" maxlength="40" 
                                value="<?php echo htmlspecialchars($valores['nombre_tienda']); ?>" required>
                     </div>
 
                     <div class="col-12 minimal-form-group">
                         <label class="minimal-label">Dirección</label>
-                        <input type="text" class="minimal-input" name="direccion" placeholder="Ej: Calle Principal #12" maxlength="150" 
-                               value="<?php echo htmlspecialchars($valores['direccion']); ?>">
-                    </div>
-
-                    <div class="col-md-5 minimal-form-group">
-                        <label class="minimal-label">Ciudad</label>
-                        <input type="text" class="minimal-input" name="ciudad" placeholder="Ej: Santo Domingo" maxlength="50" 
-                               value="<?php echo htmlspecialchars($valores['ciudad']); ?>">
+                        <input type="text" class="minimal-input" name="direcc_tienda" placeholder="Ej: 123 Main St." maxlength="40" 
+                               value="<?php echo htmlspecialchars($valores['direcc_tienda']); ?>">
                     </div>
 
                     <div class="col-md-4 minimal-form-group">
-                        <label class="minimal-label">Estado / Provincia</label>
-                        <input type="text" class="minimal-input" name="estado" placeholder="Ej: Distrito Nacional" maxlength="50" 
+                        <label class="minimal-label">Ciudad</label>
+                        <input type="text" class="minimal-input" name="ciudad" placeholder="Ej: Seattle" maxlength="15" 
+                               value="<?php echo htmlspecialchars($valores['ciudad']); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">Estado</label>
+                        <input type="text" class="minimal-input" name="estado" placeholder="WA" maxlength="2" 
                                value="<?php echo htmlspecialchars($valores['estado']); ?>">
                     </div>
 
-                    <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Código Postal</label>
-                        <input type="text" class="minimal-input" name="codigo_postal" placeholder="Ej: 10101" maxlength="15" 
-                               value="<?php echo htmlspecialchars($valores['codigo_postal']); ?>">
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">País</label>
+                        <input type="text" class="minimal-input" name="pais" placeholder="USA" maxlength="3" 
+                               value="<?php echo htmlspecialchars($valores['pais']); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">C.P.</label>
+                        <input type="text" class="minimal-input" name="cod_postal" placeholder="98056" maxlength="5" 
+                               value="<?php echo htmlspecialchars($valores['cod_postal']); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">Términos</label>
+                        <input type="text" class="minimal-input" name="terminos" placeholder="Net 30" maxlength="6" 
+                               value="<?php echo htmlspecialchars($valores['terminos']); ?>">
                     </div>
                 </div>
 

@@ -1,7 +1,6 @@
 <?php
 /**
  * Vista: Editar Tienda (CRUD - Actualizar)
- * Minimalist Edition
  */
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../models/Tienda.php';
@@ -11,14 +10,12 @@ $db = $database->getConnection();
 $tiendaModel = new Tienda($db);
 
 $id = trim($_GET['id'] ?? '');
-
 if (empty($id)) {
     header("Location: index.php");
     exit;
 }
 
 $tienda = $tiendaModel->getById($id);
-
 if (!$tienda) {
     header("Location: index.php");
     exit;
@@ -29,10 +26,12 @@ $errores = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $datos = [
         'nombre_tienda' => trim($_POST['nombre_tienda'] ?? ''),
-        'direccion'     => trim($_POST['direccion'] ?? ''),
+        'direcc_tienda' => trim($_POST['direcc_tienda'] ?? ''),
         'ciudad'        => trim($_POST['ciudad'] ?? ''),
         'estado'        => trim($_POST['estado'] ?? ''),
-        'codigo_postal' => trim($_POST['codigo_postal'] ?? '')
+        'pais'          => trim($_POST['pais'] ?? 'USA'),
+        'cod_postal'    => trim($_POST['cod_postal'] ?? ''),
+        'terminos'      => trim($_POST['terminos'] ?? 'Net 30')
     ];
 
     if (empty($datos['nombre_tienda'])) {
@@ -91,32 +90,44 @@ require_once __DIR__ . '/../../includes/header.php';
 
                     <div class="col-md-8 minimal-form-group">
                         <label class="minimal-label">Nombre de la Tienda <span class="text-danger">*</span></label>
-                        <input type="text" class="minimal-input" name="nombre_tienda" maxlength="100" 
+                        <input type="text" class="minimal-input" name="nombre_tienda" maxlength="40" 
                                value="<?php echo htmlspecialchars($tienda['nombre_tienda']); ?>" required>
                     </div>
 
                     <div class="col-12 minimal-form-group">
                         <label class="minimal-label">Dirección</label>
-                        <input type="text" class="minimal-input" name="direccion" maxlength="150" 
-                               value="<?php echo htmlspecialchars($tienda['direccion'] ?? ''); ?>">
-                    </div>
-
-                    <div class="col-md-5 minimal-form-group">
-                        <label class="minimal-label">Ciudad</label>
-                        <input type="text" class="minimal-input" name="ciudad" maxlength="50" 
-                               value="<?php echo htmlspecialchars($tienda['ciudad'] ?? ''); ?>">
+                        <input type="text" class="minimal-input" name="direcc_tienda" maxlength="40" 
+                               value="<?php echo htmlspecialchars($tienda['direcc_tienda'] ?? ''); ?>">
                     </div>
 
                     <div class="col-md-4 minimal-form-group">
-                        <label class="minimal-label">Estado / Provincia</label>
-                        <input type="text" class="minimal-input" name="estado" maxlength="50" 
+                        <label class="minimal-label">Ciudad</label>
+                        <input type="text" class="minimal-input" name="ciudad" maxlength="15" 
+                               value="<?php echo htmlspecialchars($tienda['ciudad'] ?? ''); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">Estado</label>
+                        <input type="text" class="minimal-input" name="estado" maxlength="2" 
                                value="<?php echo htmlspecialchars($tienda['estado'] ?? ''); ?>">
                     </div>
 
-                    <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Código Postal</label>
-                        <input type="text" class="minimal-input" name="codigo_postal" maxlength="15" 
-                               value="<?php echo htmlspecialchars($tienda['codigo_postal'] ?? ''); ?>">
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">País</label>
+                        <input type="text" class="minimal-input" name="pais" maxlength="3" 
+                               value="<?php echo htmlspecialchars($tienda['pais'] ?? 'USA'); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">C.P.</label>
+                        <input type="text" class="minimal-input" name="cod_postal" maxlength="5" 
+                               value="<?php echo htmlspecialchars($tienda['cod_postal'] ?? ''); ?>">
+                    </div>
+
+                    <div class="col-md-2 minimal-form-group">
+                        <label class="minimal-label">Términos</label>
+                        <input type="text" class="minimal-input" name="terminos" maxlength="6" 
+                               value="<?php echo htmlspecialchars($tienda['terminos'] ?? 'Net 30'); ?>">
                     </div>
                 </div>
 

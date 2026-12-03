@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id_tienda = trim($_POST['id_tienda'] ?? '');
     $id_titulo = trim($_POST['id_titulo'] ?? '');
     $cantidad  = (int)($_POST['cantidad'] ?? 0);
-    $notas     = trim($_POST['notas'] ?? '');
+    $descuento = (int)($_POST['descuento'] ?? 0);
 
     // Esta validación comprueba que se elija una tienda
     if (empty($id_tienda)) {
@@ -60,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Esta condición procede a registrar si no hay errores
     if (empty($errores)) {
-        // Esta línea guarda la venta en el historial y suma la cantidad al libro
-        if ($ventaModel->registrar($id_tienda, $id_titulo, $cantidad, $notas)) {
+        // Esta línea guarda la venta en el historial (ventas + detalle_venta) y suma la cantidad al libro
+        if ($ventaModel->registrar($id_tienda, $id_titulo, $cantidad, $descuento)) {
             // Esta línea redirige al Dashboard mostrando confirmación
             header("Location: ../../index.php?msg=venta_registrada");
             exit;
@@ -128,7 +128,7 @@ require_once __DIR__ . '/../../includes/header.php';
                         <option value="">-- Seleccionar Libro --</option>
                         <?php foreach ($libros as $b): ?>
                             <option value="<?php echo htmlspecialchars($b['id_titulo']); ?>" <?php echo ($id_titulo_pre === $b['id_titulo']) ? 'selected' : ''; ?>>
-                                <?php echo htmlspecialchars($b['titulo'] . ' ($' . number_format($b['precio'], 2) . ') - Ventas actuales: ' . $b['ventas_anuales']); ?>
+                                <?php echo htmlspecialchars($b['titulo'] . ' ($' . number_format($b['precio'], 2) . ') - Ventas actuales: ' . $b['total_ventas']); ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
@@ -141,10 +141,10 @@ require_once __DIR__ . '/../../includes/header.php';
                     <small class="text-muted d-block mt-1">Este número se sumará al inventario de ventas que ya tenía el libro.</small>
                 </div>
 
-                <!-- Notas opcionales -->
+                <!-- Descuento opcional (%) -->
                 <div class="minimal-form-group">
-                    <label class="minimal-label">Notas o Referencia de Venta (Opcional)</label>
-                    <input type="text" class="minimal-input" name="notas" placeholder="Ej: Pedido especial cliente, factura #401" maxlength="255">
+                    <label class="minimal-label">Descuento Aplicado (%)</label>
+                    <input type="number" min="0" max="100" step="1" class="minimal-input" name="descuento" value="0" placeholder="Ej: 10">
                 </div>
 
                 <!-- Botones de acción -->

@@ -292,11 +292,12 @@ require_once __DIR__ . '/includes/header.php';
             <thead class="sticky-top bg-white">
                 <tr>
                     <th>Fecha / Hora</th>
+                    <th>N° Orden</th>
                     <th>Libro Vendido</th>
                     <th>Sucursal (Tienda)</th>
                     <th>Cantidad</th>
+                    <th>Descuento</th>
                     <th>Total</th>
-                    <th>Notas</th>
                     <th class="text-end" style="width: 80px;">Acción</th>
                 </tr>
             </thead>
@@ -307,6 +308,9 @@ require_once __DIR__ . '/includes/header.php';
                             <td class="text-muted small">
                                 <i class="fa-regular fa-clock me-1"></i>
                                 <?php echo date('d/m/Y H:i', strtotime($vr['fecha_venta'])); ?>
+                            </td>
+                            <td class="font-monospace small text-secondary">
+                                <?php echo htmlspecialchars($vr['num_orden']); ?>
                             </td>
                             <td>
                                 <div class="fw-semibold text-dark"><?php echo htmlspecialchars($vr['titulo']); ?></div>
@@ -319,14 +323,14 @@ require_once __DIR__ . '/includes/header.php';
                             <td>
                                 <span class="pill-badge emerald fw-bold">+<?php echo number_format($vr['cantidad']); ?> u.</span>
                             </td>
+                            <td class="small text-muted">
+                                <?php echo (int)$vr['descuento']; ?>%
+                            </td>
                             <td class="fw-bold text-success">
                                 $<?php echo number_format($vr['total'], 2); ?>
                             </td>
-                            <td class="small text-muted">
-                                <?php echo htmlspecialchars($vr['notas'] ?: '—'); ?>
-                            </td>
                             <td class="text-end">
-                                <a href="views/ventas/eliminar.php?id=<?php echo urlencode($vr['id_venta']); ?>&return=dashboard" 
+                                <a href="views/ventas/eliminar.php?tienda=<?php echo urlencode($vr['id_tienda']); ?>&orden=<?php echo urlencode($vr['num_orden']); ?>&titulo=<?php echo urlencode($vr['id_titulo']); ?>&return=dashboard" 
                                    class="btn-icon-action danger" 
                                    title="Eliminar esta venta"
                                    onclick="return confirm('¿Está seguro de eliminar esta venta? Esta acción restará las unidades del acumulador del libro.');">
@@ -337,7 +341,7 @@ require_once __DIR__ . '/includes/header.php';
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="7" class="text-center py-4 text-muted">No hay transacciones registradas aún.</td>
+                        <td colspan="8" class="text-center py-4 text-muted">No hay transacciones registradas aún.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>

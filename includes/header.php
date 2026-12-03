@@ -509,6 +509,12 @@ if (!isset($active_page)) {
                     </a>
                 </li>
                 <li>
+                    <a class="sidebar-link <?php echo ($active_page === 'autores') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/autores/index.php">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                        <span>Autores</span>
+                    </a>
+                </li>
+                <li>
                     <a class="sidebar-link <?php echo ($active_page === 'ventas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/ventas/crear.php">
                         <i class="fa-solid fa-cart-shopping"></i>
                         <span>Registrar Venta</span>
@@ -535,6 +541,7 @@ if (!isset($active_page)) {
                         if ($active_page === 'inicio') echo "Panel de Control";
                         elseif ($active_page === 'tiendas') echo "Red de Tiendas";
                         elseif ($active_page === 'titulos') echo "Inventario de Libros";
+                        elseif ($active_page === 'autores') echo "Directorio de Autores";
                         elseif ($active_page === 'ventas') echo "Ventas / Historial";
                         elseif ($active_page === 'auditoria') echo "Auditoría en Tiempo Real";
                         ?>

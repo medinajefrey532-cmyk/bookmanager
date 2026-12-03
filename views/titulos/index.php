@@ -122,7 +122,7 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <!-- Muestra las ventas totales con acceso rápido al historial -->
                                 <a href="historial.php?id=<?php echo urlencode($libro['id_titulo']); ?>" class="text-decoration-none" title="Ver historial de ventas de este libro">
                                     <span class="pill-badge emerald fw-bold">
-                                        <i class="fa-solid fa-chart-line me-1"></i><?php echo number_format((int)$libro['ventas_anuales']); ?> u.
+                                        <i class="fa-solid fa-chart-line me-1"></i><?php echo number_format((int)$libro['total_ventas']); ?> u.
                                     </span>
                                 </a>
                             </td>

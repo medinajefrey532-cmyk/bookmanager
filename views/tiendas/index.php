@@ -106,7 +106,7 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <?php echo htmlspecialchars($t['nombre_tienda']); ?>
                             </td>
                             <td class="text-secondary small">
-                                <?php echo htmlspecialchars($t['direccion'] ?: '—'); ?>
+                                <?php echo htmlspecialchars($t['direcc_tienda'] ?: '—'); ?>
                             </td>
                             <td class="small">
                                 <i class="fa-solid fa-location-dot text-muted me-1"></i>
@@ -116,7 +116,7 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <span class="text-muted small"><?php echo htmlspecialchars($t['codigo_postal'] ?: '—'); ?></span>
+                                <span class="text-muted small"><?php echo htmlspecialchars($t['cod_postal'] ?: '—'); ?></span>
                             </td>
                             <td class="text-end">
                                 <div class="d-inline-flex gap-1">

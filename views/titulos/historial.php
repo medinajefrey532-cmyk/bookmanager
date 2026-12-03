@@ -42,6 +42,7 @@ if (!$libro) {
 
 // Esta línea consulta el historial de transacciones de este libro
 $historial = $ventaModel->getHistorialByTitulo($id);
+$autores = $tituloModel->getAutoresByTitulo($id);
 
 // Estas líneas calculan los totales matemáticamente exactos a partir de las transacciones del historial
 $totalCopiasLibro = 0;
@@ -66,7 +67,16 @@ require_once __DIR__ . '/../../includes/header.php';
             <span class="pill-badge slate font-monospace"><?php echo htmlspecialchars($libro['id_titulo']); ?></span>
             <h1 class="h4 fw-bold mb-0"><?php echo htmlspecialchars($libro['titulo']); ?></h1>
         </div>
-        <p class="text-secondary small mb-0">Historial completo de ventas y distribución por sucursal.</p>
+        <p class="text-secondary small mb-0">
+            Historial completo de ventas y distribución por sucursal.
+            <?php if (!empty($autores)): ?>
+                &bull; <strong>Autor(es):</strong>
+                <?php
+                $nombresAutores = array_map(fn($a) => trim($a['nombre']) . ' ' . trim($a['apellido']), $autores);
+                echo htmlspecialchars(implode(', ', $nombresAutores));
+                ?>
+            <?php endif; ?>
+        </p>
     </div>
     <div class="d-flex align-items-center gap-2">
         <a href="index.php" class="btn-secondary-action">
@@ -126,11 +136,11 @@ require_once __DIR__ . '/../../includes/header.php';
             <thead>
                 <tr>
                     <th>Fecha / Hora</th>
+                    <th>N° Orden</th>
                     <th>Sucursal (Tienda)</th>
                     <th>Cantidad</th>
-                    <th>Precio Unitario</th>
+                    <th>Descuento</th>
                     <th>Total Recaudado</th>
-                    <th>Notas</th>
                     <th class="text-end">Acción</th>
                 </tr>
             </thead>
@@ -142,6 +152,9 @@ require_once __DIR__ . '/../../includes/header.php';
                                 <i class="fa-regular fa-clock me-1"></i>
                                 <?php echo date('d/m/Y H:i', strtotime($v['fecha_venta'])); ?>
                             </td>
+                            <td class="font-monospace small text-secondary">
+                                <?php echo htmlspecialchars($v['num_orden']); ?>
+                            </td>
                             <td>
                                 <div class="fw-semibold text-dark"><?php echo htmlspecialchars($v['nombre_tienda']); ?></div>
                                 <small class="text-muted"><?php echo htmlspecialchars($v['ciudad']); ?></small>
@@ -149,11 +162,10 @@ require_once __DIR__ . '/../../includes/header.php';
                             <td>
                                 <span class="pill-badge slate fw-bold">+<?php echo number_format($v['cantidad']); ?> unidades</span>
                             </td>
-                            <td>$<?php echo number_format($v['precio_unitario'], 2); ?></td>
+                            <td class="small text-muted"><?php echo (int)$v['descuento']; ?>%</td>
                             <td class="fw-bold text-success">$<?php echo number_format($v['total'], 2); ?></td>
-                            <td class="small text-muted"><?php echo htmlspecialchars($v['notas'] ?: '—'); ?></td>
                             <td class="text-end">
-                                <a href="../ventas/eliminar.php?id=<?php echo $v['id_venta']; ?>&return=libro&ref=<?php echo urlencode($libro['id_titulo']); ?>" 
+                                <a href="../ventas/eliminar.php?tienda=<?php echo urlencode($v['id_tienda']); ?>&orden=<?php echo urlencode($v['num_orden']); ?>&titulo=<?php echo urlencode($v['id_titulo']); ?>&return=libro&ref=<?php echo urlencode($libro['id_titulo']); ?>" 
                                    class="btn-icon-action danger" 
                                    onclick="return confirm('¿Seguro que deseas eliminar esta venta de <?php echo $v['cantidad']; ?> ejemplares?');" 
                                    title="Eliminar esta venta">

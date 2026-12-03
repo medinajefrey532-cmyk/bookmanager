@@ -3,56 +3,27 @@
  * ============================================================================
  * MODELO: Titulo.php (Entidad Libro)
  * ============================================================================
- * Esta clase representa la tabla 'titulos' en la base de datos MySQL.
- * Aplica Programación Orientada a Objetos (POO) con encapsulamiento estricto
- * y sentencias preparadas mediante PDO para máxima seguridad.
+ * Gestiona la tabla 'titulos' del esquema oficial:
+ * (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato)
  */
 
 class Titulo {
-    // Esta línea define la propiedad privada para la conexión PDO
     private ?PDO $db = null;
-
-    // Esta línea define el nombre exacto de la tabla en MySQL
     private string $table = "titulos";
-
-    // Estas líneas definen las propiedades privadas que representan cada columna de la tabla
-    private ?string $id_titulo = null;
-    private ?string $titulo = null;
-    private ?string $tipo = null;
-    private ?string $id_pub = null;
-    private ?float $precio = null;
-    private ?float $avance = null;
-    private ?int $regalias = null;
-    private ?int $ventas_anuales = null;
-    private ?string $fecha_pub = null;
-    private ?string $notas = null;
 
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
-    public function getIdTitulo(): ?string { return $this->id_titulo; }
-    public function setIdTitulo(?string $id): void { $this->id_titulo = trim((string)$id); }
-
-    public function getTitulo(): ?string { return $this->titulo; }
-    public function setTitulo(?string $t): void { $this->titulo = trim((string)$t); }
-
-    public function getTipo(): ?string { return $this->tipo; }
-    public function setTipo(?string $tipo): void { $this->tipo = trim((string)$tipo); }
-
-    public function getIdPub(): ?string { return $this->id_pub; }
-    public function setIdPub(?string $pub): void { $this->id_pub = trim((string)$pub); }
-
-    public function getPrecio(): ?float { return $this->precio; }
-    public function setPrecio(?float $p): void { $this->precio = $p !== null ? (float)$p : 0.0; }
-
-    public function getVentasAnuales(): ?int { return $this->ventas_anuales; }
-    public function setVentasAnuales(?int $v): void { $this->ventas_anuales = $v !== null ? (int)$v : 0; }
-
+    /**
+     * Obtiene todos los libros con su editorial asociada
+     */
     public function getAll(): array {
-        $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, t.ventas_anuales,
-                       t.fecha_pub, t.notas,
+        $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, 
+                       COALESCE(t.precio, 0) AS precio, 
+                       COALESCE(t.avance, 0) AS avance, 
+                       COALESCE(t.total_ventas, 0) AS total_ventas,
+                       t.fecha_pub, t.notas, t.contrato,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
                 LEFT JOIN publicadores p ON t.id_pub COLLATE utf8mb4_unicode_ci = p.id_pub COLLATE utf8mb4_unicode_ci
@@ -63,14 +34,19 @@ class Titulo {
         return $stmt->fetchAll() ?: [];
     }
 
+    /**
+     * Obtiene un libro por su código
+     */
     public function getById(string $id): ?array {
-        $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, t.precio, 
-                       t.avance, t.regalias, t.ventas_anuales,
-                       t.fecha_pub, t.notas,
+        $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, 
+                       COALESCE(t.precio, 0) AS precio, 
+                       COALESCE(t.avance, 0) AS avance, 
+                       COALESCE(t.total_ventas, 0) AS total_ventas,
+                       t.fecha_pub, t.notas, t.contrato,
                        COALESCE(p.nombre_pub, 'Sin Editorial') AS editorial
                 FROM {$this->table} t
                 LEFT JOIN publicadores p ON t.id_pub COLLATE utf8mb4_unicode_ci = p.id_pub COLLATE utf8mb4_unicode_ci
-                WHERE t.id_titulo = :id 
+                WHERE t.id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
                 LIMIT 1";
 
         $stmt = $this->db->prepare($sql);
@@ -80,13 +56,33 @@ class Titulo {
         return $res ?: null;
     }
 
+    /**
+     * Obtiene los autores vinculados a un libro desde titulo_autor + autores
+     */
+    public function getAutoresByTitulo(string $id): array {
+        $sql = "SELECT a.id_autor, a.nombre, a.apellido, ta.ord_au, ta.derechos
+                FROM titulo_autor ta
+                INNER JOIN autores a ON ta.id_autor COLLATE utf8mb4_unicode_ci = a.id_autor COLLATE utf8mb4_unicode_ci
+                WHERE ta.id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
+                ORDER BY ta.ord_au ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetchAll() ?: [];
+    }
+
+    /**
+     * Lista las editoriales para el selector dinámico
+     */
     public function getPublicadores(): array {
-        $sql = "SELECT id_pub, nombre_pub, pais FROM publicadores ORDER BY nombre_pub ASC";
+        $sql = "SELECT id_pub, nombre_pub, ciudad, estado FROM publicadores ORDER BY nombre_pub ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll() ?: [];
     }
 
+    /**
+     * Verifica si un código de libro ya existe
+     */
     public function exists(string $id): bool {
         $sql = "SELECT COUNT(*) FROM {$this->table} WHERE id_titulo = :id";
         $stmt = $this->db->prepare($sql);
@@ -96,26 +92,26 @@ class Titulo {
     }
 
     /**
-     * Esta función inserta un nuevo libro y garantiza que quede entrelazado con el historial de ventas
+     * Registra un nuevo libro en el catálogo
      */
     public function create(array $datos): bool {
         $sql = "INSERT INTO {$this->table} 
-                (id_titulo, titulo, tipo, id_pub, precio, avance, regalias, ventas_anuales, fecha_pub, notas) 
+                (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato) 
                 VALUES 
-                (:id_titulo, :titulo, :tipo, :id_pub, :precio, :avance, :regalias, :ventas_anuales, :fecha_pub, :notas)";
+                (:id_titulo, :titulo, :tipo, :id_pub, :precio, :avance, :total_ventas, :notas, :fecha_pub, :contrato)";
 
         $stmt = $this->db->prepare($sql);
 
-        $id = trim($datos['id_titulo'] ?? '');
-        $titulo = trim($datos['titulo'] ?? '');
-        $tipo = trim($datos['tipo'] ?? 'General');
-        $id_pub = trim($datos['id_pub'] ?? '');
-        $precio = (float)($datos['precio'] ?? 0.0);
-        $avance = (float)($datos['avance'] ?? 0.0);
-        $regalias = (int)($datos['regalias'] ?? 0);
-        $ventas = (int)($datos['ventas_anuales'] ?? 0);
-        $fecha = !empty($datos['fecha_pub']) ? $datos['fecha_pub'] : date('Y-m-d');
-        $notas = !empty($datos['notas']) ? trim($datos['notas']) : null;
+        $id       = substr(trim($datos['id_titulo'] ?? ''), 0, 6);
+        $titulo   = substr(trim($datos['titulo'] ?? ''), 0, 60);
+        $tipo     = substr(trim($datos['tipo'] ?? 'business'), 0, 15);
+        $id_pub   = substr(trim($datos['id_pub'] ?? ''), 0, 4);
+        $precio   = (float)($datos['precio'] ?? 0.0);
+        $avance   = (float)($datos['avance'] ?? 0.0);
+        $ventas   = (int)($datos['total_ventas'] ?? 0);
+        $fecha    = !empty($datos['fecha_pub']) ? date('Y-m-d H:i:s', strtotime($datos['fecha_pub'])) : date('Y-m-d H:i:s');
+        $notas    = substr(trim($datos['notas'] ?? ''), 0, 255);
+        $contrato = substr(trim($datos['contrato'] ?? '1'), 0, 1);
 
         $stmt->bindParam(':id_titulo', $id, PDO::PARAM_STR);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
@@ -123,45 +119,17 @@ class Titulo {
         $stmt->bindParam(':id_pub', $id_pub, PDO::PARAM_STR);
         $stmt->bindParam(':precio', $precio);
         $stmt->bindParam(':avance', $avance);
-        $stmt->bindParam(':regalias', $regalias, PDO::PARAM_INT);
-        $stmt->bindParam(':ventas_anuales', $ventas, PDO::PARAM_INT);
-        $stmt->bindParam(':fecha_pub', $fecha, PDO::PARAM_STR);
+        $stmt->bindParam(':total_ventas', $ventas, PDO::PARAM_INT);
         $stmt->bindParam(':notas', $notas, PDO::PARAM_STR);
+        $stmt->bindParam(':fecha_pub', $fecha, PDO::PARAM_STR);
+        $stmt->bindParam(':contrato', $contrato, PDO::PARAM_STR);
 
-        $resultado = $stmt->execute();
-
-        // Si se guardó el libro, garantizamos su entrelazado inmediato en el historial de ventas
-        if ($resultado) {
-            try {
-                // Si se asignó cantidad inicial mayor a 0 la usamos, de lo contrario asignamos un lote inicial de 10
-                $cantInicial = ($ventas > 0) ? $ventas : 10;
-                if ($ventas === 0) {
-                    $this->db->exec("UPDATE {$this->table} SET ventas_anuales = {$cantInicial} WHERE id_titulo = " . $this->db->quote($id));
-                }
-
-                // Buscamos la primera tienda disponible para asociar el lote inicial
-                $tiendaStmt = $this->db->query("SELECT id_tienda FROM tiendas LIMIT 1");
-                $tiendaId = $tiendaStmt->fetchColumn() ?: 'TND01';
-                $totalInicial = $precio * $cantInicial;
-
-                $vntStmt = $this->db->prepare("
-                    INSERT INTO ventas (id_tienda, id_titulo, cantidad, precio_unitario, total, fecha_venta, notas)
-                    VALUES (:tnd, :tit, :cant, :prec, :tot, NOW(), 'Lote inicial de lanzamiento y distribución')
-                ");
-                $vntStmt->bindParam(':tnd', $tiendaId, PDO::PARAM_STR);
-                $vntStmt->bindParam(':tit', $id, PDO::PARAM_STR);
-                $vntStmt->bindParam(':cant', $cantInicial, PDO::PARAM_INT);
-                $vntStmt->bindParam(':prec', $precio);
-                $vntStmt->bindParam(':tot', $totalInicial);
-                $vntStmt->execute();
-            } catch (Exception $e) {
-                // Silencioso para no bloquear la creación
-            }
-        }
-
-        return $resultado;
+        return $stmt->execute();
     }
 
+    /**
+     * Actualiza un libro existente
+     */
     public function update(string $id, array $datos): bool {
         $sql = "UPDATE {$this->table} 
                 SET titulo = :titulo, 
@@ -169,23 +137,23 @@ class Titulo {
                     id_pub = :id_pub, 
                     precio = :precio, 
                     avance = :avance, 
-                    regalias = :regalias, 
-                    ventas_anuales = :ventas_anuales, 
+                    total_ventas = :total_ventas, 
                     fecha_pub = :fecha_pub, 
-                    notas = :notas 
+                    notas = :notas,
+                    contrato = :contrato
                 WHERE id_titulo = :id";
 
         $stmt = $this->db->prepare($sql);
 
-        $titulo = trim($datos['titulo'] ?? '');
-        $tipo = trim($datos['tipo'] ?? 'General');
-        $id_pub = trim($datos['id_pub'] ?? '');
-        $precio = (float)($datos['precio'] ?? 0.0);
-        $avance = (float)($datos['avance'] ?? 0.0);
-        $regalias = (int)($datos['regalias'] ?? 0);
-        $ventas = (int)($datos['ventas_anuales'] ?? 0);
-        $fecha = !empty($datos['fecha_pub']) ? $datos['fecha_pub'] : date('Y-m-d');
-        $notas = !empty($datos['notas']) ? trim($datos['notas']) : null;
+        $titulo   = substr(trim($datos['titulo'] ?? ''), 0, 60);
+        $tipo     = substr(trim($datos['tipo'] ?? 'business'), 0, 15);
+        $id_pub   = substr(trim($datos['id_pub'] ?? ''), 0, 4);
+        $precio   = (float)($datos['precio'] ?? 0.0);
+        $avance   = (float)($datos['avance'] ?? 0.0);
+        $ventas   = (int)($datos['total_ventas'] ?? 0);
+        $fecha    = !empty($datos['fecha_pub']) ? date('Y-m-d H:i:s', strtotime($datos['fecha_pub'])) : date('Y-m-d H:i:s');
+        $notas    = substr(trim($datos['notas'] ?? ''), 0, 255);
+        $contrato = substr(trim($datos['contrato'] ?? '1'), 0, 1);
 
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
@@ -193,19 +161,21 @@ class Titulo {
         $stmt->bindParam(':id_pub', $id_pub, PDO::PARAM_STR);
         $stmt->bindParam(':precio', $precio);
         $stmt->bindParam(':avance', $avance);
-        $stmt->bindParam(':regalias', $regalias, PDO::PARAM_INT);
-        $stmt->bindParam(':ventas_anuales', $ventas, PDO::PARAM_INT);
+        $stmt->bindParam(':total_ventas', $ventas, PDO::PARAM_INT);
         $stmt->bindParam(':fecha_pub', $fecha, PDO::PARAM_STR);
         $stmt->bindParam(':notas', $notas, PDO::PARAM_STR);
+        $stmt->bindParam(':contrato', $contrato, PDO::PARAM_STR);
 
         return $stmt->execute();
     }
 
+    /**
+     * Elimina un libro y sus referencias en detalle_venta, titulo_autor y derechos
+     */
     public function delete(string $id): bool {
-        // Al eliminar un libro, eliminamos también sus registros en ventas para mantener la integridad
-        $stmtV = $this->db->prepare("DELETE FROM ventas WHERE id_titulo = :id");
-        $stmtV->bindParam(':id', $id, PDO::PARAM_STR);
-        $stmtV->execute();
+        $this->db->prepare("DELETE FROM detalle_venta WHERE id_titulo = :id")->execute([':id' => $id]);
+        $this->db->prepare("DELETE FROM titulo_autor WHERE id_titulo = :id")->execute([':id' => $id]);
+        $this->db->prepare("DELETE FROM derechos WHERE id_titulo = :id")->execute([':id' => $id]);
 
         $sql = "DELETE FROM {$this->table} WHERE id_titulo = :id";
         $stmt = $this->db->prepare($sql);
@@ -214,48 +184,18 @@ class Titulo {
     }
 
     public function count(): int {
-        $sql = "SELECT COUNT(*) FROM {$this->table}";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute();
-        return (int)$stmt->fetchColumn();
+        return (int)$this->db->query("SELECT COUNT(*) FROM {$this->table}")->fetchColumn();
     }
 
     public function avgPrecio(): float {
-        $sql = "SELECT AVG(precio) FROM {$this->table}";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute();
-        return (float)$stmt->fetchColumn();
+        return (float)$this->db->query("SELECT COALESCE(AVG(precio), 0) FROM {$this->table} WHERE precio IS NOT NULL")->fetchColumn();
     }
 
     public function totalVentas(): int {
-        try {
-            // Calcula la suma real de todas las copias vendidas en el historial
-            $sql = "SELECT COALESCE(SUM(cantidad), 0) FROM ventas";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute();
-            $res = (int)$stmt->fetchColumn();
-            if ($res > 0) return $res;
-        } catch (Exception $e) {}
-
-        $sql = "SELECT SUM(ventas_anuales) FROM {$this->table}";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute();
-        return (int)$stmt->fetchColumn();
+        return (int)$this->db->query("SELECT COALESCE(SUM(total_ventas), 0) FROM {$this->table}")->fetchColumn();
     }
 
     public function totalIngresos(): float {
-        try {
-            // Calcula el dinero total real generado en el historial de transacciones
-            $sql = "SELECT COALESCE(SUM(total), 0.0) FROM ventas";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute();
-            $res = (float)$stmt->fetchColumn();
-            if ($res > 0) return $res;
-        } catch (Exception $e) {}
-
-        $sql = "SELECT SUM(precio * ventas_anuales) FROM {$this->table}";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute();
-        return (float)$stmt->fetchColumn();
+        return (float)$this->db->query("SELECT COALESCE(SUM(COALESCE(precio, 0) * COALESCE(total_ventas, 0)), 0) FROM {$this->table}")->fetchColumn();
     }
 }

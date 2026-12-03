@@ -3,34 +3,28 @@
  * ============================================================================
  * CONTROLADOR: Eliminar Venta (views/ventas/eliminar.php)
  * ============================================================================
- * Elimina una transacción específica del historial y descuenta automáticamente
- * la cantidad del acumulador de ventas del libro.
+ * Elimina una línea de venta específica en 'detalle_venta' por su clave
+ * compuesta (id_tienda, num_orden, id_titulo) y descuenta la cantidad de
+ * 'titulos.total_ventas'.
  */
 
-// Esta línea incluye la configuración de la base de datos
 require_once __DIR__ . '/../../config/database.php';
-
-// Esta línea incluye el modelo de Ventas
 require_once __DIR__ . '/../../models/Venta.php';
 
-// Esta línea inicializa la conexión PDO
 $database = new Database();
 $db = $database->getConnection();
-
-// Esta línea instancia el modelo
 $ventaModel = new Venta($db);
 
-// Estas líneas capturan los parámetros enviados por GET
-$id_venta = (int)($_GET['id'] ?? 0);
-$return   = $_GET['return'] ?? 'dashboard';
-$ref      = $_GET['ref'] ?? '';
+$id_tienda = trim($_GET['tienda'] ?? '');
+$num_orden = trim($_GET['orden'] ?? '');
+$id_titulo = trim($_GET['titulo'] ?? '');
+$return    = $_GET['return'] ?? 'dashboard';
+$ref       = $_GET['ref'] ?? '';
 
-// Si el ID es válido, procesar la eliminación
-if ($id_venta > 0) {
-    $ventaModel->delete($id_venta);
+if (!empty($id_tienda) && !empty($num_orden) && !empty($id_titulo)) {
+    $ventaModel->delete($id_tienda, $num_orden, $id_titulo);
 }
 
-// Redireccionar al origen adecuado con mensaje de éxito
 switch ($return) {
     case 'libro':
         header("Location: ../titulos/historial.php?id=" . urlencode($ref) . "&msg=venta_eliminada");

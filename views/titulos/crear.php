@@ -30,31 +30,31 @@ $errores = [];
 
 // Este arreglo almacena los valores por defecto del formulario
 $valores = [
-    'id_titulo'      => '',
-    'titulo'         => '',
-    'tipo'           => 'Novela',
-    'id_pub'         => '',
-    'precio'         => '0.00',
-    'avance'         => '0.00',
-    'regalias'       => '10',
-    'ventas_anuales' => '0',
-    'fecha_pub'      => date('Y-m-d'),
-    'notas'          => ''
+    'id_titulo'    => '',
+    'titulo'       => '',
+    'tipo'         => 'business',
+    'id_pub'       => '',
+    'precio'       => '0.00',
+    'avance'       => '0.00',
+    'contrato'     => '1',
+    'total_ventas' => '0',
+    'fecha_pub'    => date('Y-m-d'),
+    'notas'        => ''
 ];
 
 // Esta condición comprueba si el usuario envió el formulario mediante método POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Estas líneas capturan y limpian cada campo enviado por el usuario
-    $valores['id_titulo']      = trim($_POST['id_titulo'] ?? '');
-    $valores['titulo']         = trim($_POST['titulo'] ?? '');
-    $valores['tipo']           = trim($_POST['tipo'] ?? 'General');
-    $valores['id_pub']         = trim($_POST['id_pub'] ?? '');
-    $valores['precio']         = trim($_POST['precio'] ?? '0');
-    $valores['avance']         = trim($_POST['avance'] ?? '0');
-    $valores['regalias']       = trim($_POST['regalias'] ?? '0');
-    $valores['ventas_anuales'] = trim($_POST['ventas_anuales'] ?? '0');
-    $valores['fecha_pub']      = trim($_POST['fecha_pub'] ?? date('Y-m-d'));
-    $valores['notas']          = trim($_POST['notas'] ?? '');
+    $valores['id_titulo']    = trim($_POST['id_titulo'] ?? '');
+    $valores['titulo']       = trim($_POST['titulo'] ?? '');
+    $valores['tipo']         = trim($_POST['tipo'] ?? 'business');
+    $valores['id_pub']       = trim($_POST['id_pub'] ?? '');
+    $valores['precio']       = trim($_POST['precio'] ?? '0');
+    $valores['avance']       = trim($_POST['avance'] ?? '0');
+    $valores['contrato']     = trim($_POST['contrato'] ?? '1');
+    $valores['total_ventas'] = trim($_POST['total_ventas'] ?? '0');
+    $valores['fecha_pub']    = trim($_POST['fecha_pub'] ?? date('Y-m-d'));
+    $valores['notas']        = trim($_POST['notas'] ?? '');
 
     // Esta validación comprueba que el código no esté vacío
     if (empty($valores['id_titulo'])) {
@@ -185,18 +185,20 @@ require_once __DIR__ . '/../../includes/header.php';
                                value="<?php echo htmlspecialchars($valores['avance']); ?>">
                     </div>
 
-                    <!-- Campo: Regalías -->
+                    <!-- Campo: Contrato -->
                     <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Regalías (%)</label>
-                        <input type="number" min="0" max="100" class="minimal-input" name="regalias" 
-                               value="<?php echo htmlspecialchars($valores['regalias']); ?>">
+                        <label class="minimal-label">Contrato</label>
+                        <select class="minimal-select" name="contrato">
+                            <option value="1" <?php echo ($valores['contrato'] === '1') ? 'selected' : ''; ?>>1 - Activo</option>
+                            <option value="0" <?php echo ($valores['contrato'] === '0') ? 'selected' : ''; ?>>0 - Pendiente</option>
+                        </select>
                     </div>
 
-                    <!-- Campo: Ventas Anuales -->
+                    <!-- Campo: Total de Ventas -->
                     <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Ventas Anuales</label>
-                        <input type="number" min="0" class="minimal-input" name="ventas_anuales" 
-                               value="<?php echo htmlspecialchars($valores['ventas_anuales']); ?>">
+                        <label class="minimal-label">Ventas Totales</label>
+                        <input type="number" min="0" class="minimal-input" name="total_ventas" 
+                               value="<?php echo htmlspecialchars($valores['total_ventas']); ?>">
                     </div>
 
                     <!-- Campo: Fecha de Publicación -->

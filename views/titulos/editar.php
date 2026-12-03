@@ -50,15 +50,15 @@ $errores = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Estas líneas capturan los nuevos valores digitados
     $datos = [
-        'titulo'         => trim($_POST['titulo'] ?? ''),
-        'tipo'           => trim($_POST['tipo'] ?? 'General'),
-        'id_pub'         => trim($_POST['id_pub'] ?? ''),
-        'precio'         => trim($_POST['precio'] ?? '0'),
-        'avance'         => trim($_POST['avance'] ?? '0'),
-        'regalias'       => trim($_POST['regalias'] ?? '0'),
-        'ventas_anuales' => trim($_POST['ventas_anuales'] ?? '0'),
-        'fecha_pub'      => trim($_POST['fecha_pub'] ?? date('Y-m-d')),
-        'notas'          => trim($_POST['notas'] ?? '')
+        'titulo'       => trim($_POST['titulo'] ?? ''),
+        'tipo'         => trim($_POST['tipo'] ?? 'business'),
+        'id_pub'       => trim($_POST['id_pub'] ?? ''),
+        'precio'       => trim($_POST['precio'] ?? '0'),
+        'avance'       => trim($_POST['avance'] ?? '0'),
+        'contrato'     => trim($_POST['contrato'] ?? '1'),
+        'total_ventas' => trim($_POST['total_ventas'] ?? '0'),
+        'fecha_pub'    => trim($_POST['fecha_pub'] ?? date('Y-m-d')),
+        'notas'        => trim($_POST['notas'] ?? '')
     ];
 
     // Esta validación comprueba que el título no esté vacío
@@ -183,23 +183,25 @@ require_once __DIR__ . '/../../includes/header.php';
                     </div>
 
                     <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Regalías (%)</label>
-                        <input type="number" min="0" max="100" class="minimal-input" name="regalias" 
-                               value="<?php echo htmlspecialchars($libro['regalias'] ?? '0'); ?>">
+                        <label class="minimal-label">Contrato</label>
+                        <select class="minimal-select" name="contrato">
+                            <option value="1" <?php echo (($libro['contrato'] ?? '1') === '1') ? 'selected' : ''; ?>>1 - Activo</option>
+                            <option value="0" <?php echo (($libro['contrato'] ?? '1') === '0') ? 'selected' : ''; ?>>0 - Pendiente</option>
+                        </select>
                     </div>
 
-                    <!-- Ventas Anuales con nota explicativa -->
+                    <!-- Ventas Totales con nota explicativa -->
                     <div class="col-md-3 minimal-form-group">
-                        <label class="minimal-label">Ventas Anuales (Acumuladas)</label>
-                        <input type="number" min="0" class="minimal-input" name="ventas_anuales" 
-                               value="<?php echo htmlspecialchars($libro['ventas_anuales'] ?? '0'); ?>">
+                        <label class="minimal-label">Ventas Totales (Acumuladas)</label>
+                        <input type="number" min="0" class="minimal-input" name="total_ventas" 
+                               value="<?php echo htmlspecialchars($libro['total_ventas'] ?? '0'); ?>">
                         <small class="text-muted" style="font-size: 0.72rem;">Se suma automáticamente al registrar ventas.</small>
                     </div>
 
                     <div class="col-md-4 minimal-form-group">
                         <label class="minimal-label">Fecha de Publicación</label>
                         <input type="date" class="minimal-input" name="fecha_pub" 
-                               value="<?php echo htmlspecialchars($libro['fecha_pub'] ?? date('Y-m-d')); ?>">
+                               value="<?php echo htmlspecialchars(!empty($libro['fecha_pub']) ? date('Y-m-d', strtotime($libro['fecha_pub'])) : date('Y-m-d')); ?>">
                     </div>
 
                     <div class="col-md-8 minimal-form-group">

@@ -1,209 +1,192 @@
 <?php
 /**
  * ============================================================================
- * MODELO: Venta.php (Historial y Transacciones de Ventas)
+ * MODELO: Venta.php (Órdenes y Detalle de Ventas)
  * ============================================================================
- * Administra el registro de ventas conectando libros y tiendas.
- * Al registrar una venta:
- * 1. Guarda la transacción detallada en la tabla 'ventas' (historial).
- * 2. Suma automáticamente la cantidad ingresada a las ventas acumuladas del libro.
+ * Opera sobre las tablas oficiales 'ventas' (id_tienda, num_orden, fecha)
+ * y 'detalle_venta' (id_tienda, num_orden, id_titulo, cantidad, descuento).
  */
 
 class Venta {
-    // Esta línea guarda la conexión PDO
     private ?PDO $db = null;
 
-    // Esta línea define el nombre de la tabla de ventas
-    private string $table = "ventas";
-
-    /**
-     * Esta función constructora recibe la conexión a la base de datos
-     */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
     /**
-     * Esta función registra una nueva venta y actualiza automáticamente el acumulador del libro
+     * Registra una nueva venta creando la orden en 'ventas', la línea en 'detalle_venta'
+     * y sumando la cantidad al acumulador 'total_ventas' del libro en 'titulos'.
      */
-    public function registrar(string $id_tienda, string $id_titulo, int $cantidad, ?string $notas = null): bool {
+    public function registrar(string $id_tienda, string $id_titulo, int $cantidad, int $descuento = 0, ?string $num_orden = null): bool {
         if ($cantidad <= 0) {
             return false;
         }
 
         try {
-            // Esta línea busca el precio actual del libro
-            $stmtLibro = $this->db->prepare("SELECT precio FROM titulos WHERE id_titulo = :id LIMIT 1");
-            $stmtLibro->bindParam(':id', $id_titulo, PDO::PARAM_STR);
-            $stmtLibro->execute();
-            $precio = (float)$stmtLibro->fetchColumn();
+            $orden = $num_orden ? substr(trim($num_orden), 0, 18) : ('ORD-' . date('ymdHis'));
+            $descuento = max(0, min(100, $descuento));
 
-            // Esta línea calcula el total monetario de la venta
-            $total = $precio * $cantidad;
+            // 1. Insertar cabecera de orden en 'ventas'
+            $stmtCab = $this->db->prepare("INSERT INTO ventas (id_tienda, num_orden, fecha) VALUES (:tnd, :ord, NOW())");
+            $stmtCab->execute([':tnd' => $id_tienda, ':ord' => $orden]);
 
-            // Esta línea guarda la transacción en el historial
-            $sqlVenta = "INSERT INTO {$this->table} (id_tienda, id_titulo, cantidad, precio_unitario, total, fecha_venta, notas)
-                         VALUES (:id_tienda, :id_titulo, :cantidad, :precio, :total, NOW(), :notas)";
-            
-            $stmtVenta = $this->db->prepare($sqlVenta);
-            $stmtVenta->bindParam(':id_tienda', $id_tienda, PDO::PARAM_STR);
-            $stmtVenta->bindParam(':id_titulo', $id_titulo, PDO::PARAM_STR);
-            $stmtVenta->bindParam(':cantidad', $cantidad, PDO::PARAM_INT);
-            $stmtVenta->bindParam(':precio', $precio);
-            $stmtVenta->bindParam(':total', $total);
-            $stmtVenta->bindParam(':notas', $notas, PDO::PARAM_STR);
-            $stmtVenta->execute();
+            // 2. Insertar detalle en 'detalle_venta'
+            $stmtDet = $this->db->prepare("
+                INSERT INTO detalle_venta (id_tienda, num_orden, id_titulo, cantidad, descuento)
+                VALUES (:tnd, :ord, :tit, :cant, :desc)
+            ");
+            $stmtDet->execute([
+                ':tnd'  => $id_tienda,
+                ':ord'  => $orden,
+                ':tit'  => $id_titulo,
+                ':cant' => $cantidad,
+                ':desc' => $descuento
+            ]);
 
-            // Esta línea suma la cantidad vendida a la columna ventas_anuales del libro
-            $sqlUpdate = "UPDATE titulos SET ventas_anuales = ventas_anuales + :cant WHERE id_titulo = :id";
-            $stmtUpdate = $this->db->prepare($sqlUpdate);
-            $stmtUpdate->bindParam(':cant', $cantidad, PDO::PARAM_INT);
-            $stmtUpdate->bindParam(':id', $id_titulo, PDO::PARAM_STR);
-            $stmtUpdate->execute();
+            // 3. Actualizar acumulador total_ventas en 'titulos'
+            $stmtUpd = $this->db->prepare("
+                UPDATE titulos 
+                SET total_ventas = COALESCE(total_ventas, 0) + :cant 
+                WHERE id_titulo = :tit
+            ");
+            $stmtUpd->execute([':cant' => $cantidad, ':tit' => $id_titulo]);
 
             return true;
-
         } catch (Exception $e) {
             return false;
         }
     }
 
     /**
-     * Esta función permite eliminar una venta específica y resta automáticamente la cantidad del libro
+     * Elimina una línea de venta de 'detalle_venta' por su clave compuesta
+     * y deduce la cantidad de 'titulos.total_ventas'.
      */
-    public function delete(int $id_venta): bool {
+    public function delete(string $id_tienda, string $num_orden, string $id_titulo): bool {
         try {
-            // Esta línea busca los datos de la venta antes de eliminarla para conocer el libro y la cantidad
-            $stmt = $this->db->prepare("SELECT id_titulo, cantidad FROM {$this->table} WHERE id_venta = :id LIMIT 1");
-            $stmt->execute([':id' => $id_venta]);
-            $venta = $stmt->fetch();
+            $stmt = $this->db->prepare("
+                SELECT cantidad FROM detalle_venta 
+                WHERE id_tienda = :tnd AND num_orden = :ord AND id_titulo = :tit 
+                LIMIT 1
+            ");
+            $stmt->execute([':tnd' => $id_tienda, ':ord' => $num_orden, ':tit' => $id_titulo]);
+            $row = $stmt->fetch();
 
-            if ($venta) {
-                $idTitulo = $venta['id_titulo'];
-                $cantidad = (int)$venta['cantidad'];
-
-                // Esta línea borra el registro de la tabla de ventas
-                $del = $this->db->prepare("DELETE FROM {$this->table} WHERE id_venta = :id LIMIT 1");
-                $del->execute([':id' => $id_venta]);
-
-                // Esta línea resta la cantidad eliminada al acumulador del libro para mantener la concordancia
-                $upd = $this->db->prepare("UPDATE titulos SET ventas_anuales = GREATEST(0, ventas_anuales - :cant) WHERE id_titulo = :id");
-                $upd->execute([':cant' => $cantidad, ':id' => $idTitulo]);
-
-                return true;
+            if (!$row) {
+                return false;
             }
-            return false;
+
+            $cantidad = (int)$row['cantidad'];
+
+            $del = $this->db->prepare("
+                DELETE FROM detalle_venta 
+                WHERE id_tienda = :tnd AND num_orden = :ord AND id_titulo = :tit 
+                LIMIT 1
+            ");
+            $del->execute([':tnd' => $id_tienda, ':ord' => $num_orden, ':tit' => $id_titulo]);
+
+            // Si la orden ya no tiene líneas en detalle_venta, eliminar la cabecera de ventas
+            $chk = $this->db->prepare("SELECT COUNT(*) FROM detalle_venta WHERE id_tienda = :tnd AND num_orden = :ord");
+            $chk->execute([':tnd' => $id_tienda, ':ord' => $num_orden]);
+            if ((int)$chk->fetchColumn() === 0) {
+                $this->db->prepare("DELETE FROM ventas WHERE id_tienda = :tnd AND num_orden = :ord LIMIT 1")
+                         ->execute([':tnd' => $id_tienda, ':ord' => $num_orden]);
+            }
+
+            // Descontar del acumulador del libro
+            $this->db->prepare("
+                UPDATE titulos 
+                SET total_ventas = GREATEST(0, COALESCE(total_ventas, 0) - :cant) 
+                WHERE id_titulo = :tit
+            ")->execute([':cant' => $cantidad, ':tit' => $id_titulo]);
+
+            return true;
         } catch (Exception $e) {
             return false;
         }
     }
 
     /**
-     * Esta función consulta el historial de ventas específico de un libro
+     * Historial de ventas de un libro específico (detalle_venta + ventas + tiendas + titulos)
      */
     public function getHistorialByTitulo(string $id_titulo): array {
-        $id = trim($id_titulo);
-        try {
-            $sql = "SELECT v.id_venta, v.cantidad, v.precio_unitario, v.total, v.fecha_venta, v.notas,
-                           COALESCE(t.nombre_tienda, v.id_tienda) AS nombre_tienda, 
-                           COALESCE(t.ciudad, '') AS ciudad
-                    FROM {$this->table} v
-                    LEFT JOIN tiendas t ON v.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
-                    WHERE v.id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
-                    ORDER BY v.fecha_venta DESC";
+        $sql = "SELECT dv.id_tienda, dv.num_orden, dv.id_titulo, dv.cantidad, dv.descuento,
+                       v.fecha AS fecha_venta,
+                       COALESCE(b.precio, 0) AS precio_unitario,
+                       (dv.cantidad * COALESCE(b.precio, 0) * (1 - (dv.descuento / 100))) AS total,
+                       COALESCE(t.nombre_tienda, dv.id_tienda) AS nombre_tienda,
+                       COALESCE(t.ciudad, '') AS ciudad
+                FROM detalle_venta dv
+                INNER JOIN ventas v 
+                    ON dv.id_tienda COLLATE utf8mb4_unicode_ci = v.id_tienda COLLATE utf8mb4_unicode_ci
+                   AND dv.num_orden COLLATE utf8mb4_unicode_ci = v.num_orden COLLATE utf8mb4_unicode_ci
+                LEFT JOIN tiendas t 
+                    ON dv.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
+                LEFT JOIN titulos b 
+                    ON dv.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
+                WHERE dv.id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
+                ORDER BY v.fecha DESC";
 
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([':id' => $id]);
-            $res = $stmt->fetchAll();
-            if (!empty($res)) {
-                return $res;
-            }
-            
-            // Consulta de respaldo directa
-            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
-            $stmt2->execute([':id' => $id]);
-            return $stmt2->fetchAll() ?: [];
-        } catch (Exception $e) {
-            try {
-                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_titulo COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
-                $stmt2->execute([':id' => $id]);
-                return $stmt2->fetchAll() ?: [];
-            } catch (Exception $e2) {
-                return [];
-            }
-        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => trim($id_titulo)]);
+        return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Esta función consulta el historial de ventas específico de una tienda
+     * Historial de ventas de una tienda específica
      */
     public function getHistorialByTienda(string $id_tienda): array {
-        $id = trim($id_tienda);
-        try {
-            $sql = "SELECT v.id_venta, v.cantidad, v.precio_unitario, v.total, v.fecha_venta, v.notas,
-                           COALESCE(b.titulo, v.id_titulo) AS titulo, 
-                           COALESCE(b.tipo, 'General') AS tipo
-                    FROM {$this->table} v
-                    LEFT JOIN titulos b ON v.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
-                    WHERE v.id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
-                    ORDER BY v.fecha_venta DESC";
+        $sql = "SELECT dv.id_tienda, dv.num_orden, dv.id_titulo, dv.cantidad, dv.descuento,
+                       v.fecha AS fecha_venta,
+                       COALESCE(b.precio, 0) AS precio_unitario,
+                       (dv.cantidad * COALESCE(b.precio, 0) * (1 - (dv.descuento / 100))) AS total,
+                       COALESCE(b.titulo, dv.id_titulo) AS titulo,
+                       COALESCE(b.tipo, 'General') AS tipo
+                FROM detalle_venta dv
+                INNER JOIN ventas v 
+                    ON dv.id_tienda COLLATE utf8mb4_unicode_ci = v.id_tienda COLLATE utf8mb4_unicode_ci
+                   AND dv.num_orden COLLATE utf8mb4_unicode_ci = v.num_orden COLLATE utf8mb4_unicode_ci
+                LEFT JOIN titulos b 
+                    ON dv.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
+                WHERE dv.id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci
+                ORDER BY v.fecha DESC";
 
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([':id' => $id]);
-            $res = $stmt->fetchAll();
-            if (!empty($res)) {
-                return $res;
-            }
-
-            // Consulta de respaldo directa
-            $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
-            $stmt2->execute([':id' => $id]);
-            return $stmt2->fetchAll() ?: [];
-        } catch (Exception $e) {
-            try {
-                $stmt2 = $this->db->prepare("SELECT * FROM {$this->table} WHERE id_tienda COLLATE utf8mb4_unicode_ci = :id COLLATE utf8mb4_unicode_ci ORDER BY id_venta DESC");
-                $stmt2->execute([':id' => $id]);
-                return $stmt2->fetchAll() ?: [];
-            } catch (Exception $e2) {
-                return [];
-            }
-        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => trim($id_tienda)]);
+        return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Esta función obtiene las ventas más recientes registradas a nivel global
+     * Ventas más recientes a nivel global
      */
-    public function getRecientes(int $limit = 6): array {
-        try {
-            $safeLimit = (int)$limit;
-            $sql = "SELECT v.id_venta, v.cantidad, v.precio_unitario, v.total, v.fecha_venta, v.notas,
-                           COALESCE(t.nombre_tienda, v.id_tienda) AS nombre_tienda, 
-                           COALESCE(b.titulo, v.id_titulo) AS titulo
-                    FROM {$this->table} v
-                    LEFT JOIN tiendas t ON v.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
-                    LEFT JOIN titulos b ON v.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
-                    ORDER BY v.fecha_venta DESC
-                    LIMIT {$safeLimit}";
+    public function getRecientes(int $limit = 15): array {
+        $safeLimit = (int)$limit;
+        $sql = "SELECT dv.id_tienda, dv.num_orden, dv.id_titulo, dv.cantidad, dv.descuento,
+                       v.fecha AS fecha_venta,
+                       COALESCE(b.precio, 0) AS precio_unitario,
+                       (dv.cantidad * COALESCE(b.precio, 0) * (1 - (dv.descuento / 100))) AS total,
+                       COALESCE(t.nombre_tienda, dv.id_tienda) AS nombre_tienda,
+                       COALESCE(b.titulo, dv.id_titulo) AS titulo
+                FROM detalle_venta dv
+                INNER JOIN ventas v 
+                    ON dv.id_tienda COLLATE utf8mb4_unicode_ci = v.id_tienda COLLATE utf8mb4_unicode_ci
+                   AND dv.num_orden COLLATE utf8mb4_unicode_ci = v.num_orden COLLATE utf8mb4_unicode_ci
+                LEFT JOIN tiendas t 
+                    ON dv.id_tienda COLLATE utf8mb4_unicode_ci = t.id_tienda COLLATE utf8mb4_unicode_ci
+                LEFT JOIN titulos b 
+                    ON dv.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
+                ORDER BY v.fecha DESC
+                LIMIT {$safeLimit}";
 
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute();
-            return $stmt->fetchAll() ?: [];
-        } catch (Exception $e) {
-            return [];
-        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Esta función cuenta cuántas transacciones de venta se han realizado
+     * Conteo total de líneas de venta registradas
      */
     public function countTotalTransacciones(): int {
-        try {
-            $sql = "SELECT COUNT(*) FROM {$this->table}";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute();
-            return (int)$stmt->fetchColumn();
-        } catch (Exception $e) {
-            return 0;
-        }
+        return (int)$this->db->query("SELECT COUNT(*) FROM detalle_venta")->fetchColumn();
     }
 }
