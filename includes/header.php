@@ -44,10 +44,37 @@ if (!isset($active_page)) {
             --border-hover: #cbd5e1;
             --text-primary: #0f172a;
             --text-secondary: #475569;
-            --text-muted: #94a3b8;
+            --text-muted: #64748b;
             --accent: #4f46e5;
             --sidebar-bg: #0b0f19;
-            --sidebar-text: #94a3b8;
+            --sidebar-text: #cbd5e1;
+        }
+
+        /* Enlace de accesibilidad para saltar al contenido con teclado */
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 1rem;
+            background: #0f172a;
+            color: #ffffff !important;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            z-index: 2000;
+            text-decoration: none;
+            transition: top 0.15s ease;
+        }
+        .skip-link:focus {
+            top: 0.75rem;
+            outline: 2px solid #6366f1;
+            outline-offset: 2px;
+        }
+
+        /* Indicador visible de foco para navegación por teclado */
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid var(--accent) !important;
+            outline-offset: 2px;
         }
 
         body {
@@ -473,62 +500,89 @@ if (!isset($active_page)) {
             }
             .top-bar {
                 padding: 0.65rem 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
             }
             .content-body {
                 padding: 1.25rem 0.85rem;
+            }
+            .btn-icon-action {
+                width: 38px;
+                height: 38px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .surface-header {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 0.65rem;
+            }
+            .table-search-input {
+                max-width: 100%;
+                width: 100%;
+            }
+            .top-bar .btn-primary-action,
+            .top-bar .btn-secondary-action {
+                padding: 0.4rem 0.65rem;
+                font-size: 0.78rem;
             }
         }
     </style>
 </head>
 <body>
-    <div class="sidebar-backdrop" id="backdrop"></div>
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <div class="sidebar-backdrop" id="backdrop" aria-hidden="true"></div>
 
     <div id="app-layout">
-        <aside id="sidebar">
+        <aside id="sidebar" aria-label="Menú lateral de navegación">
             <a href="<?php echo $base_url; ?>index.php" class="brand-wrapper">
-                <div class="brand-icon">
+                <div class="brand-icon" aria-hidden="true">
                     <i class="fa-solid fa-layer-group"></i>
                 </div>
                 <span class="brand-name">BookManager</span>
             </a>
 
-            <div class="nav-section-title">Navegación</div>
+            <div class="nav-section-title" id="nav-heading">Navegación</div>
+            <nav aria-labelledby="nav-heading">
             <ul class="sidebar-nav">
                 <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'inicio') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>index.php">
-                        <i class="fa-solid fa-chart-pie"></i>
+                    <a class="sidebar-link <?php echo ($active_page === 'inicio') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>index.php" <?php echo ($active_page === 'inicio') ? 'aria-current="page"' : ''; ?>>
+                        <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
                         <span>Dashboard</span>
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'tiendas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/tiendas/index.php">
-                        <i class="fa-solid fa-shop"></i>
+                    <a class="sidebar-link <?php echo ($active_page === 'tiendas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/tiendas/index.php" <?php echo ($active_page === 'tiendas') ? 'aria-current="page"' : ''; ?>>
+                        <i class="fa-solid fa-shop" aria-hidden="true"></i>
                         <span>Tiendas</span>
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'titulos') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/titulos/index.php">
-                        <i class="fa-solid fa-book-bookmark"></i>
+                    <a class="sidebar-link <?php echo ($active_page === 'titulos') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/titulos/index.php" <?php echo ($active_page === 'titulos') ? 'aria-current="page"' : ''; ?>>
+                        <i class="fa-solid fa-book-bookmark" aria-hidden="true"></i>
                         <span>Títulos (Libros)</span>
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'autores') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/autores/index.php">
-                        <i class="fa-solid fa-feather-pointed"></i>
+                    <a class="sidebar-link <?php echo ($active_page === 'autores') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/autores/index.php" <?php echo ($active_page === 'autores') ? 'aria-current="page"' : ''; ?>>
+                        <i class="fa-solid fa-feather-pointed" aria-hidden="true"></i>
                         <span>Autores</span>
                     </a>
                 </li>
                 <li>
-                    <a class="sidebar-link <?php echo ($active_page === 'ventas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/ventas/crear.php">
-                        <i class="fa-solid fa-cart-shopping"></i>
+                    <a class="sidebar-link <?php echo ($active_page === 'ventas') ? 'active' : ''; ?>" href="<?php echo $base_url; ?>views/ventas/crear.php" <?php echo ($active_page === 'ventas') ? 'aria-current="page"' : ''; ?>>
+                        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                         <span>Registrar Venta</span>
                     </a>
                 </li>
             </ul>
+            </nav>
 
             <div class="sidebar-footer">
                 <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-circle p-1"></span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-circle p-1" aria-hidden="true"></span>
                     <span>Sistema Operativo</span>
                 </div>
                 <div class="text-white-50" style="font-size: 0.72rem; line-height: 1.3;">
@@ -540,9 +594,9 @@ if (!isset($active_page)) {
 
         <div id="main-wrapper">
             <header class="top-bar">
-                <div class="d-flex align-items-center gap-3">
-                    <button class="btn btn-sm btn-light border d-lg-none" id="mobileMenuBtn" aria-label="Abrir Menú">
-                        <i class="fa-solid fa-bars"></i>
+                <div class="d-flex align-items-center gap-2 gap-sm-3">
+                    <button class="btn btn-sm btn-light border d-lg-none" id="mobileMenuBtn" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
                     <span class="text-secondary small fw-medium">
                         <?php 
@@ -555,20 +609,20 @@ if (!isset($active_page)) {
                     </span>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <a href="<?php echo $base_url; ?>views/ventas/crear.php" class="btn-primary-action" title="Registrar una nueva venta">
-                        <i class="fa-solid fa-cart-shopping fa-xs"></i>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <a href="<?php echo $base_url; ?>views/ventas/crear.php" class="btn-primary-action" title="Registrar una nueva venta" aria-label="Registrar una nueva venta">
+                        <i class="fa-solid fa-cart-shopping fa-xs" aria-hidden="true"></i>
                         <span>+ Vender</span>
                     </a>
-                    <a href="<?php echo $base_url; ?>views/titulos/crear.php" class="btn-secondary-action" title="Registrar un nuevo libro">
-                        <i class="fa-solid fa-book fa-xs"></i>
-                        <span>+ Registrar Libro</span>
+                    <a href="<?php echo $base_url; ?>views/titulos/crear.php" class="btn-secondary-action" title="Registrar un nuevo libro" aria-label="Registrar un nuevo libro">
+                        <i class="fa-solid fa-book fa-xs" aria-hidden="true"></i>
+                        <span>+ <span class="d-none d-sm-inline">Registrar </span>Libro</span>
                     </a>
-                    <a href="<?php echo $base_url; ?>views/tiendas/crear.php" class="btn-secondary-action" title="Registrar una nueva tienda">
-                        <i class="fa-solid fa-store fa-xs"></i>
-                        <span>+ Registrar Tienda</span>
+                    <a href="<?php echo $base_url; ?>views/tiendas/crear.php" class="btn-secondary-action" title="Registrar una nueva tienda" aria-label="Registrar una nueva tienda">
+                        <i class="fa-solid fa-store fa-xs" aria-hidden="true"></i>
+                        <span>+ <span class="d-none d-sm-inline">Registrar </span>Tienda</span>
                     </a>
                 </div>
             </header>
 
-            <main class="content-body">
+            <main id="main-content" class="content-body" tabindex="-1">

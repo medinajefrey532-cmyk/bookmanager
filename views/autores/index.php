@@ -33,10 +33,10 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="surface-header">
         <h2 class="surface-title"><?php echo count($autores); ?> Autores Registrados</h2>
         <div class="d-flex align-items-center gap-2">
-            <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." data-table-search="#tablaAutores">
+            <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." aria-label="Buscar autores por nombre o ciudad" data-table-search="#tablaAutores">
         </div>
     </div>
-    <div class="table-responsive" style="max-height: calc(100vh - 280px); overflow-y: auto;">
+    <div class="table-responsive" style="max-height: calc(100vh - 280px); min-height: 240px; overflow-y: auto;">
         <table class="table table-minimal align-middle" id="tablaAutores">
             <thead class="sticky-top bg-white">
                 <tr>

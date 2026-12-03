@@ -154,7 +154,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="surface-header">
                 <h2 class="surface-title">Libros en Inventario</h2>
                 <div class="d-flex align-items-center gap-2">
-                    <input type="text" class="table-search-input" placeholder="Buscar libro..." data-table-search="#tablaLibrosDashboard">
+                    <input type="text" class="table-search-input" placeholder="Buscar libro..." aria-label="Buscar libro en inventario" data-table-search="#tablaLibrosDashboard">
                     <a href="views/titulos/index.php" class="btn-secondary-action py-1 px-2 small">Ver catálogo</a>
                 </div>
             </div>
@@ -225,7 +225,7 @@ require_once __DIR__ . '/includes/header.php';
             <div class="surface-header">
                 <h2 class="surface-title">Red de Sucursales</h2>
                 <div class="d-flex align-items-center gap-2">
-                    <input type="text" class="table-search-input" placeholder="Buscar tienda..." data-table-search="#tablaTiendasDashboard">
+                    <input type="text" class="table-search-input" placeholder="Buscar tienda..." aria-label="Buscar sucursal por nombre o ciudad" data-table-search="#tablaTiendasDashboard">
                     <a href="views/tiendas/index.php" class="btn-secondary-action py-1 px-2 small">Ver todas</a>
                 </div>
             </div>

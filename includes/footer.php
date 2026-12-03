@@ -10,7 +10,7 @@
             </main>
 
             <!-- Este bloque imprime el pie de página alineado a la derecha -->
-            <footer class="py-3 px-4 text-end text-muted small border-top bg-white mt-auto">
+            <footer class="py-3 px-4 text-end text-muted small border-top bg-white mt-auto" role="contentinfo">
                 <div class="d-flex justify-content-end align-items-center">
                     <!-- Esta línea muestra el nombre del proyecto alineado a la derecha -->
                     <span>BookManager</span>
@@ -32,17 +32,28 @@
             // Esta línea captura el fondo oscuro de móviles
             const backdrop = document.getElementById('backdrop');
 
-            // Esta función abre y cierra el menú lateral en pantallas táctiles
-            function toggleMenu() {
-                sidebar.classList.toggle('open');
-                backdrop.classList.toggle('active');
+            // Esta función abre y cierra el menú lateral actualizando el estado ARIA
+            function toggleMenu(forceClose = false) {
+                const isOpen = forceClose ? false : !sidebar.classList.contains('open');
+                sidebar.classList.toggle('open', isOpen);
+                backdrop.classList.toggle('active', isOpen);
+                if (menuBtn) {
+                    menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                }
             }
 
             if (menuBtn && sidebar) {
                 // Esta línea escucha el clic en el botón de hamburguesa
-                menuBtn.addEventListener('click', toggleMenu);
+                menuBtn.addEventListener('click', function() { toggleMenu(false); });
                 // Esta línea cierra el menú si se toca fuera de él
-                backdrop.addEventListener('click', toggleMenu);
+                backdrop.addEventListener('click', function() { toggleMenu(true); });
+                // Esta línea permite cerrar el menú lateral con la tecla Escape para accesibilidad
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                        toggleMenu(true);
+                        menuBtn.focus();
+                    }
+                });
             }
 
             // ================================================================

@@ -79,11 +79,11 @@ require_once __DIR__ . '/../../includes/header.php';
         <h2 class="surface-title"><?php echo count($titulos); ?> Obras Registradas</h2>
         <div class="d-flex align-items-center gap-2">
             <!-- Campo de búsqueda en vivo que filtra los libros por título o editorial -->
-            <input type="text" class="table-search-input" placeholder="Buscar por título o editorial..." data-table-search="#tablaCatalogoLibros">
+            <input type="text" class="table-search-input" placeholder="Buscar por título o editorial..." aria-label="Buscar libros por título o editorial" data-table-search="#tablaCatalogoLibros">
         </div>
     </div>
     <!-- Contenedor responsivo con scroll que se activa antes de llegar al footer -->
-    <div class="table-responsive" style="max-height: calc(100vh - 280px); overflow-y: auto;">
+    <div class="table-responsive" style="max-height: calc(100vh - 280px); min-height: 240px; overflow-y: auto;">
         <table class="table table-minimal align-middle" id="tablaCatalogoLibros">
             <thead class="sticky-top bg-white">
                 <tr>

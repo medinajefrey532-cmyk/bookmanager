@@ -79,11 +79,11 @@ require_once __DIR__ . '/../../includes/header.php';
         <h2 class="surface-title"><?php echo count($tiendas); ?> Sucursales Registradas</h2>
         <div class="d-flex align-items-center gap-2">
             <!-- Campo de búsqueda en vivo que filtra las tiendas por nombre o ciudad -->
-            <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." data-table-search="#tablaSucursalesTiendas">
+            <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." aria-label="Buscar tiendas por nombre o ciudad" data-table-search="#tablaSucursalesTiendas">
         </div>
     </div>
     <!-- Contenedor responsivo con scroll que se activa antes de llegar al footer -->
-    <div class="table-responsive" style="max-height: calc(100vh - 280px); overflow-y: auto;">
+    <div class="table-responsive" style="max-height: calc(100vh - 280px); min-height: 240px; overflow-y: auto;">
         <table class="table table-minimal align-middle" id="tablaSucursalesTiendas">
             <thead class="sticky-top bg-white">
                 <tr>
