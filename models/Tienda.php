@@ -3,65 +3,80 @@
  * ============================================================================
  * MODELO: Tienda.php (Sucursales / Puntos de Venta)
  * ============================================================================
- * Gestiona la tabla 'tiendas' del esquema oficial:
- * (id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos)
+ * @author Jefrey Encarnación - Matrícula: 100687695
+ * Gestiona las operaciones CRUD sobre la tabla 'tiendas' del esquema oficial:
+ * (id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos).
  */
 class Tienda {
+    // Estas propiedades almacenan la conexión PDO activa y el nombre de la tabla
     private ?PDO $db = null;
     private string $table = "tiendas";
 
+    /**
+     * Este constructor recibe la conexión PDO mediante inyección de dependencias
+     */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
     /**
-     * Lista todas las tiendas ordenadas alfabéticamente
+     * Este método obtiene todas las tiendas ordenadas alfabéticamente por nombre
      */
     public function getAll(): array {
+        // Esta consulta selecciona todas las columnas de la tabla tiendas
         $sql = "SELECT id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos 
                 FROM {$this->table} 
                 ORDER BY nombre_tienda ASC";
+        // Esta línea prepara y ejecuta la sentencia en MySQL
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
+        // Esta línea devuelve el arreglo asociativo con todas las tiendas
         return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Obtiene una tienda específica por su código
+     * Este método busca los datos de una tienda específica según su código
      */
     public function getById(string $id): ?array {
+        // Esta consulta filtra por id_tienda usando un marcador preparado
         $sql = "SELECT id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos 
                 FROM {$this->table} 
                 WHERE id_tienda = :id 
                 LIMIT 1";
         $stmt = $this->db->prepare($sql);
+        // Esta línea enlaza el valor del código de tienda al parámetro :id
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->execute();
         $resultado = $stmt->fetch();
+        // Esta línea retorna la fila encontrada o null si no existe
         return $resultado ?: null;
     }
 
     /**
-     * Comprueba si un ID de tienda ya existe
+     * Este método comprueba si ya existe una tienda registrada con el mismo código
      */
     public function exists(string $id): bool {
+        // Esta consulta cuenta cuántas filas coinciden con el código recibido
         $sql = "SELECT COUNT(*) FROM {$this->table} WHERE id_tienda = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->execute();
+        // Esta línea devuelve true si el conteo es mayor que cero
         return (int)$stmt->fetchColumn() > 0;
     }
 
     /**
-     * Registra una nueva tienda
+     * Este método inserta una nueva tienda en la base de datos
      */
     public function create(array $datos): bool {
+        // Esta sentencia INSERT registra una sucursal con parámetros preparados
         $sql = "INSERT INTO {$this->table} 
                 (id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos) 
                 VALUES 
                 (:id_tienda, :nombre_tienda, :direcc_tienda, :ciudad, :estado, :pais, :cod_postal, :terminos)";
 
         $stmt = $this->db->prepare($sql);
+        // Estas líneas limpian espacios y ajustan la longitud al tamaño exacto de cada columna
         $id       = substr(trim($datos['id_tienda'] ?? ''), 0, 4);
         $nombre   = substr(trim($datos['nombre_tienda'] ?? ''), 0, 40);
         $direcc   = substr(trim($datos['direcc_tienda'] ?? ''), 0, 40);
@@ -71,6 +86,7 @@ class Tienda {
         $cp       = substr(trim($datos['cod_postal'] ?? ''), 0, 5);
         $terminos = substr(trim($datos['terminos'] ?? 'Net 30'), 0, 6);
 
+        // Estas líneas vinculan cada variable con su respectivo marcador SQL
         $stmt->bindParam(':id_tienda', $id, PDO::PARAM_STR);
         $stmt->bindParam(':nombre_tienda', $nombre, PDO::PARAM_STR);
         $stmt->bindParam(':direcc_tienda', $direcc, PDO::PARAM_STR);
@@ -80,13 +96,15 @@ class Tienda {
         $stmt->bindParam(':cod_postal', $cp, PDO::PARAM_STR);
         $stmt->bindParam(':terminos', $terminos, PDO::PARAM_STR);
 
+        // Esta línea ejecuta la inserción y retorna el resultado booleano
         return $stmt->execute();
     }
 
     /**
-     * Actualiza los datos de una tienda existente
+     * Este método actualiza los datos de una tienda existente
      */
     public function update(string $id, array $datos): bool {
+        // Esta sentencia UPDATE modifica los campos de la tienda filtrando por id_tienda
         $sql = "UPDATE {$this->table} 
                 SET nombre_tienda = :nombre_tienda, 
                     direcc_tienda = :direcc_tienda, 
@@ -98,6 +116,7 @@ class Tienda {
                 WHERE id_tienda = :id";
 
         $stmt = $this->db->prepare($sql);
+        // Estas líneas sanean los nuevos valores recibidos del formulario
         $nombre   = substr(trim($datos['nombre_tienda'] ?? ''), 0, 40);
         $direcc   = substr(trim($datos['direcc_tienda'] ?? ''), 0, 40);
         $ciudad   = substr(trim($datos['ciudad'] ?? ''), 0, 15);
@@ -106,6 +125,7 @@ class Tienda {
         $cp       = substr(trim($datos['cod_postal'] ?? ''), 0, 5);
         $terminos = substr(trim($datos['terminos'] ?? 'Net 30'), 0, 6);
 
+        // Estas líneas asignan los valores a los parámetros de la consulta preparada
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->bindParam(':nombre_tienda', $nombre, PDO::PARAM_STR);
         $stmt->bindParam(':direcc_tienda', $direcc, PDO::PARAM_STR);
@@ -115,17 +135,20 @@ class Tienda {
         $stmt->bindParam(':cod_postal', $cp, PDO::PARAM_STR);
         $stmt->bindParam(':terminos', $terminos, PDO::PARAM_STR);
 
+        // Esta línea ejecuta la actualización en la base de datos
         return $stmt->execute();
     }
 
     /**
-     * Elimina una tienda y sus registros dependientes
+     * Este método elimina una tienda y sus registros relacionados en ventas y descuentos
      */
     public function delete(string $id): bool {
+        // Estas líneas eliminan primero los registros dependientes para mantener la integridad
         $this->db->prepare("DELETE FROM detalle_venta WHERE id_tienda = :id")->execute([':id' => $id]);
         $this->db->prepare("DELETE FROM ventas WHERE id_tienda = :id")->execute([':id' => $id]);
         $this->db->prepare("DELETE FROM descuento WHERE id_tienda = :id")->execute([':id' => $id]);
 
+        // Esta sentencia borra finalmente la tienda de la tabla principal
         $sql = "DELETE FROM {$this->table} WHERE id_tienda = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
@@ -133,7 +156,7 @@ class Tienda {
     }
 
     /**
-     * Retorna el conteo total de tiendas registradas
+     * Este método retorna el número total de tiendas registradas
      */
     public function count(): int {
         $stmt = $this->db->query("SELECT COUNT(*) FROM {$this->table}");

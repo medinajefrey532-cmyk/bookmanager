@@ -1,6 +1,9 @@
 # Sistema de Gestión de Librería "BookManager" 📚
 
-Proyecto Final Individual desarrollado en **PHP 8.x** orientado estrictamente a objetos (POO), con **MySQL (PDO con sentencias preparadas)** y estilizado con una plantilla moderna tipo Dashboard en **Bootstrap 5**.
+**Autor:** Jefrey Encarnación  
+**Matrícula:** 100687695  
+
+Proyecto Final Individual desarrollado en **PHP 8.x** orientado estrictamente a objetos (POO), con **MySQL (PDO con sentencias preparadas)** y estilizado con una plantilla moderna tipo Dashboard en **Bootstrap 5**, conectado al esquema oficial de 11 tablas (`dblibreria`).
 
 ---
 

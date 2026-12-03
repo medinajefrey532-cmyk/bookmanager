@@ -3,37 +3,47 @@
  * ============================================================================
  * MODELO: Publicador.php (Editorial)
  * ============================================================================
- * Gestiona la tabla 'publicadores' (id_pub, nombre_pub, ciudad, estado).
+ * @author Jefrey Encarnación - Matrícula: 100687695
+ * Gestiona las operaciones de lectura sobre la tabla 'publicadores'.
  */
 class Publicador {
+    // Estas propiedades almacenan la conexión PDO y el nombre de la tabla
     private ?PDO $db = null;
     private string $table = "publicadores";
 
+    /**
+     * Este constructor inicializa la conexión a la base de datos
+     */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
     /**
-     * Obtiene todos los publicadores/editoriales ordenados por nombre
+     * Este método obtiene todas las editoriales ordenadas alfabéticamente por nombre
      */
     public function getAll(): array {
+        // Esta consulta selecciona los campos principales de la tabla publicadores
         $sql = "SELECT id_pub, nombre_pub, ciudad, estado 
                 FROM {$this->table} 
                 ORDER BY nombre_pub ASC";
+        // Esta línea prepara y ejecuta la sentencia en PDO
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
+        // Esta línea retorna los resultados o un arreglo vacío
         return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Obtiene un publicador por ID
+     * Este método busca una editorial específica por su identificador
      */
     public function getById(string $id): ?array {
+        // Esta consulta filtra por id_pub usando parámetro preparado
         $sql = "SELECT id_pub, nombre_pub, ciudad, estado 
                 FROM {$this->table} 
                 WHERE id_pub = :id 
                 LIMIT 1";
         $stmt = $this->db->prepare($sql);
+        // Esta línea vincula el parámetro :id de forma segura
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->execute();
         $res = $stmt->fetch();
@@ -41,7 +51,7 @@ class Publicador {
     }
 
     /**
-     * Retorna el conteo total de editoriales
+     * Este método devuelve el total de editoriales registradas
      */
     public function count(): int {
         $sql = "SELECT COUNT(*) FROM {$this->table}";

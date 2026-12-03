@@ -3,6 +3,7 @@
  * ============================================================================
  * DASHBOARD PRINCIPAL (index.php)
  * ============================================================================
+ * @author Jefrey Encarnación - Matrícula: 100687695
  * Esta página centraliza las métricas clave de la librería, muestra los libros
  * en catálogo, las sucursales y el historial en vivo de transacciones de ventas.
  */

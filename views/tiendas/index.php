@@ -78,7 +78,7 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="surface-header">
         <h2 class="surface-title"><?php echo count($tiendas); ?> Sucursales Registradas</h2>
         <div class="d-flex align-items-center gap-2">
-            <!-- Innovación: buscador en tiempo real para filtrar tiendas al instante -->
+            <!-- Campo de búsqueda en vivo que filtra las tiendas por nombre o ciudad -->
             <input type="text" class="table-search-input" placeholder="Buscar por nombre o ciudad..." data-table-search="#tablaSucursalesTiendas">
         </div>
     </div>

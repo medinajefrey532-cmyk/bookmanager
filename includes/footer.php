@@ -9,13 +9,11 @@
 ?>
             </main>
 
-            <!-- Este bloque imprime el pie de página discreto -->
-            <footer class="py-3 px-4 text-center text-muted small border-top bg-white mt-auto">
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-1">
-                    <!-- Esta línea muestra el copyright y nombre del proyecto -->
-                    <span>BookManager &copy; <?php echo date('Y'); ?></span>
-                    <!-- Esta línea muestra las tecnologías base del proyecto -->
-                    <span class="text-secondary opacity-75">PHP 8 &bull; MySQL &bull; POO</span>
+            <!-- Este bloque imprime el pie de página alineado a la derecha -->
+            <footer class="py-3 px-4 text-end text-muted small border-top bg-white mt-auto">
+                <div class="d-flex justify-content-end align-items-center">
+                    <!-- Esta línea muestra el nombre del proyecto alineado a la derecha -->
+                    <span>BookManager</span>
                 </div>
             </footer>
         </div><!-- Fin de #main-wrapper -->
@@ -48,7 +46,7 @@
             }
 
             // ================================================================
-            // INNOVACIÓN: Buscador dinámico en tiempo real para las tablas
+            // Buscador dinámico en tiempo real para filtrar filas de tablas
             // ================================================================
             // Esta línea busca cualquier campo de búsqueda configurado en la página
             const searchInputs = document.querySelectorAll('[data-table-search]');

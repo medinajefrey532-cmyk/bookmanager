@@ -3,22 +3,28 @@
  * ============================================================================
  * MODELO: Titulo.php (Entidad Libro)
  * ============================================================================
- * Gestiona la tabla 'titulos' del esquema oficial:
- * (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato)
+ * @author Jefrey Encarnación - Matrícula: 100687695
+ * Gestiona las operaciones CRUD y estadísticas sobre la tabla 'titulos':
+ * (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato).
  */
 
 class Titulo {
+    // Estas propiedades almacenan la conexión PDO y el nombre de la tabla en MySQL
     private ?PDO $db = null;
     private string $table = "titulos";
 
+    /**
+     * Este constructor recibe la conexión PDO activa
+     */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
 
     /**
-     * Obtiene todos los libros con su editorial asociada
+     * Este método obtiene todos los libros junto con el nombre de su editorial
      */
     public function getAll(): array {
+        // Esta consulta une titulos con publicadores unificando el cotejamiento
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, 
                        COALESCE(t.precio, 0) AS precio, 
                        COALESCE(t.avance, 0) AS avance, 
@@ -29,15 +35,18 @@ class Titulo {
                 LEFT JOIN publicadores p ON t.id_pub COLLATE utf8mb4_unicode_ci = p.id_pub COLLATE utf8mb4_unicode_ci
                 ORDER BY t.titulo ASC";
 
+        // Esta línea prepara y ejecuta la consulta de lectura
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
+        // Esta línea devuelve la lista completa de libros
         return $stmt->fetchAll() ?: [];
     }
 
     /**
-     * Obtiene un libro por su código
+     * Este método busca un libro específico por su código
      */
     public function getById(string $id): ?array {
+        // Esta consulta selecciona el libro y su editorial filtrando por id_titulo
         $sql = "SELECT t.id_titulo, t.titulo, t.tipo, t.id_pub, 
                        COALESCE(t.precio, 0) AS precio, 
                        COALESCE(t.avance, 0) AS avance, 
@@ -57,9 +66,10 @@ class Titulo {
     }
 
     /**
-     * Obtiene los autores vinculados a un libro desde titulo_autor + autores
+     * Este método obtiene los autores asociados a un libro mediante la tabla intermedia titulo_autor
      */
     public function getAutoresByTitulo(string $id): array {
+        // Esta consulta une titulo_autor con autores y los ordena por orden de autoría
         $sql = "SELECT a.id_autor, a.nombre, a.apellido, ta.ord_au, ta.derechos
                 FROM titulo_autor ta
                 INNER JOIN autores a ON ta.id_autor COLLATE utf8mb4_unicode_ci = a.id_autor COLLATE utf8mb4_unicode_ci
@@ -71,7 +81,7 @@ class Titulo {
     }
 
     /**
-     * Lista las editoriales para el selector dinámico
+     * Este método obtiene el catálogo de editoriales para rellenar selectores en formularios
      */
     public function getPublicadores(): array {
         $sql = "SELECT id_pub, nombre_pub, ciudad, estado FROM publicadores ORDER BY nombre_pub ASC";
@@ -81,7 +91,7 @@ class Titulo {
     }
 
     /**
-     * Verifica si un código de libro ya existe
+     * Este método verifica si ya existe un libro con el código especificado
      */
     public function exists(string $id): bool {
         $sql = "SELECT COUNT(*) FROM {$this->table} WHERE id_titulo = :id";
@@ -92,9 +102,10 @@ class Titulo {
     }
 
     /**
-     * Registra un nuevo libro en el catálogo
+     * Este método inserta un nuevo libro en la tabla titulos
      */
     public function create(array $datos): bool {
+        // Esta sentencia INSERT define todos los campos requeridos por el esquema oficial
         $sql = "INSERT INTO {$this->table} 
                 (id_titulo, titulo, tipo, id_pub, precio, avance, total_ventas, notas, fecha_pub, contrato) 
                 VALUES 
@@ -102,6 +113,7 @@ class Titulo {
 
         $stmt = $this->db->prepare($sql);
 
+        // Estas líneas formatean y limitan cada valor según la definición de cada columna
         $id       = substr(trim($datos['id_titulo'] ?? ''), 0, 6);
         $titulo   = substr(trim($datos['titulo'] ?? ''), 0, 60);
         $tipo     = substr(trim($datos['tipo'] ?? 'business'), 0, 15);
@@ -113,6 +125,7 @@ class Titulo {
         $notas    = substr(trim($datos['notas'] ?? ''), 0, 255);
         $contrato = substr(trim($datos['contrato'] ?? '1'), 0, 1);
 
+        // Estas líneas vinculan los valores saneados a los parámetros preparados
         $stmt->bindParam(':id_titulo', $id, PDO::PARAM_STR);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
         $stmt->bindParam(':tipo', $tipo, PDO::PARAM_STR);
@@ -124,13 +137,15 @@ class Titulo {
         $stmt->bindParam(':fecha_pub', $fecha, PDO::PARAM_STR);
         $stmt->bindParam(':contrato', $contrato, PDO::PARAM_STR);
 
+        // Esta línea ejecuta la inserción en MySQL
         return $stmt->execute();
     }
 
     /**
-     * Actualiza un libro existente
+     * Este método actualiza los datos de un libro existente en la base de datos
      */
     public function update(string $id, array $datos): bool {
+        // Esta sentencia UPDATE modifica los campos del libro correspondiente al id_titulo
         $sql = "UPDATE {$this->table} 
                 SET titulo = :titulo, 
                     tipo = :tipo, 
@@ -145,6 +160,7 @@ class Titulo {
 
         $stmt = $this->db->prepare($sql);
 
+        // Estas líneas limpian y ajustan los nuevos datos recibidos
         $titulo   = substr(trim($datos['titulo'] ?? ''), 0, 60);
         $tipo     = substr(trim($datos['tipo'] ?? 'business'), 0, 15);
         $id_pub   = substr(trim($datos['id_pub'] ?? ''), 0, 4);
@@ -155,6 +171,7 @@ class Titulo {
         $notas    = substr(trim($datos['notas'] ?? ''), 0, 255);
         $contrato = substr(trim($datos['contrato'] ?? '1'), 0, 1);
 
+        // Estas líneas enlazan cada parámetro SQL
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         $stmt->bindParam(':titulo', $titulo, PDO::PARAM_STR);
         $stmt->bindParam(':tipo', $tipo, PDO::PARAM_STR);
@@ -170,31 +187,45 @@ class Titulo {
     }
 
     /**
-     * Elimina un libro y sus referencias en detalle_venta, titulo_autor y derechos
+     * Este método elimina un libro y sus registros relacionados en otras tablas
      */
     public function delete(string $id): bool {
+        // Estas líneas eliminan las dependencias del libro antes de borrarlo
         $this->db->prepare("DELETE FROM detalle_venta WHERE id_titulo = :id")->execute([':id' => $id]);
         $this->db->prepare("DELETE FROM titulo_autor WHERE id_titulo = :id")->execute([':id' => $id]);
         $this->db->prepare("DELETE FROM derechos WHERE id_titulo = :id")->execute([':id' => $id]);
 
+        // Esta sentencia elimina el registro principal de la tabla titulos
         $sql = "DELETE FROM {$this->table} WHERE id_titulo = :id";
         $stmt = $this->db->prepare($sql);
         $stmt->bindParam(':id', $id, PDO::PARAM_STR);
         return $stmt->execute();
     }
 
+    /**
+     * Este método retorna la cantidad total de libros en el catálogo
+     */
     public function count(): int {
         return (int)$this->db->query("SELECT COUNT(*) FROM {$this->table}")->fetchColumn();
     }
 
+    /**
+     * Este método calcula el precio promedio de los libros con precio asignado
+     */
     public function avgPrecio(): float {
         return (float)$this->db->query("SELECT COALESCE(AVG(precio), 0) FROM {$this->table} WHERE precio IS NOT NULL")->fetchColumn();
     }
 
+    /**
+     * Este método suma el total de copias vendidas acumuladas en el catálogo
+     */
     public function totalVentas(): int {
         return (int)$this->db->query("SELECT COALESCE(SUM(total_ventas), 0) FROM {$this->table}")->fetchColumn();
     }
 
+    /**
+     * Este método calcula la facturación estimada multiplicando precio por ventas de cada libro
+     */
     public function totalIngresos(): float {
         return (float)$this->db->query("SELECT COALESCE(SUM(COALESCE(precio, 0) * COALESCE(total_ventas, 0)), 0) FROM {$this->table}")->fetchColumn();
     }

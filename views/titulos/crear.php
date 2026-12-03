@@ -22,7 +22,7 @@ $db = $database->getConnection();
 // Esta línea crea el objeto modelo de Titulo
 $tituloModel = new Titulo($db);
 
-// Esta línea cumple el reto de la Semana 2: llama al método del modelo para cargar las editoriales
+// Esta línea obtiene el listado de editoriales desde la tabla publicadores para el selector
 $publicadores = $tituloModel->getPublicadores();
 
 // Esta línea inicializa el arreglo de posibles errores de validación
@@ -156,7 +156,7 @@ require_once __DIR__ . '/../../includes/header.php';
                         </select>
                     </div>
 
-                    <!-- SELECT DINÁMICO DE EDITORIALES (Requisito Semana 2) -->
+                    <!-- Selector dinámico de editoriales cargado desde la base de datos -->
                     <div class="col-md-6 minimal-form-group">
                         <label class="minimal-label">Editorial (Publicador) <span class="text-danger">*</span></label>
                         <select class="minimal-select" name="id_pub" required>

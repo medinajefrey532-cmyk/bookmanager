@@ -3,16 +3,19 @@
  * ============================================================================
  * ENCABEZADO Y NAVEGACIÓN (header.php)
  * ============================================================================
- * Esta plantilla define el <head>, los estilos CSS y la barra lateral de navegación.
- * Es 100% responsive: se adapta a computadoras, tablets y teléfonos móviles.
+ * @author Jefrey Encarnación - Matrícula: 100687695
+ * Esta plantilla define la cabecera HTML, los estilos CSS y la barra lateral.
  */
 
+// Esta condición asigna la ruta base por defecto si no fue definida por la vista
 if (!isset($base_url)) {
     $base_url = "./";
 }
+// Esta condición asigna el título por defecto de la pestaña del navegador
 if (!isset($page_title)) {
     $page_title = "BookManager";
 }
+// Esta condición define la sección activa del menú lateral
 if (!isset($active_page)) {
     $active_page = "inicio";
 }
@@ -22,6 +25,7 @@ if (!isset($active_page)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Jefrey Encarnación - Matrícula 100687695">
     <title><?php echo htmlspecialchars($page_title); ?></title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -523,9 +527,13 @@ if (!isset($active_page)) {
             </ul>
 
             <div class="sidebar-footer">
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 mb-1">
                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-circle p-1"></span>
                     <span>Sistema Operativo</span>
+                </div>
+                <div class="text-white-50" style="font-size: 0.72rem; line-height: 1.3;">
+                    <strong class="text-light d-block">Jefrey Encarnación</strong>
+                    <span>Matrícula: 100687695</span>
                 </div>
             </div>
         </aside>

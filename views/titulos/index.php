@@ -78,7 +78,7 @@ require_once __DIR__ . '/../../includes/header.php';
     <div class="surface-header">
         <h2 class="surface-title"><?php echo count($titulos); ?> Obras Registradas</h2>
         <div class="d-flex align-items-center gap-2">
-            <!-- Innovación: campo de búsqueda en vivo que filtra instantáneamente -->
+            <!-- Campo de búsqueda en vivo que filtra los libros por título o editorial -->
             <input type="text" class="table-search-input" placeholder="Buscar por título o editorial..." data-table-search="#tablaCatalogoLibros">
         </div>
     </div>
