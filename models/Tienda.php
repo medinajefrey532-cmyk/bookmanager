@@ -12,12 +12,40 @@ class Tienda {
     private ?PDO $db = null;
     private string $table = "tiendas";
 
+    // Estas propiedades privadas encapsulan las columnas de la entidad Tienda
+    private ?string $id_tienda = null;
+    private ?string $nombre_tienda = null;
+    private ?string $direcc_tienda = null;
+    private ?string $ciudad = null;
+    private ?string $estado = null;
+    private ?string $pais = null;
+    private ?string $cod_postal = null;
+    private ?string $terminos = null;
+
     /**
      * Este constructor recibe la conexión PDO mediante inyección de dependencias
      */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
+
+    // Estos métodos getters y setters encapsulan el acceso a las propiedades privadas
+    public function getIdTienda(): ?string { return $this->id_tienda; }
+    public function setIdTienda(?string $id): void { $this->id_tienda = trim((string)$id); }
+    public function getNombreTienda(): ?string { return $this->nombre_tienda; }
+    public function setNombreTienda(?string $nombre): void { $this->nombre_tienda = trim((string)$nombre); }
+    public function getDireccTienda(): ?string { return $this->direcc_tienda; }
+    public function setDireccTienda(?string $dir): void { $this->direcc_tienda = trim((string)$dir); }
+    public function getCiudad(): ?string { return $this->ciudad; }
+    public function setCiudad(?string $ciudad): void { $this->ciudad = trim((string)$ciudad); }
+    public function getEstado(): ?string { return $this->estado; }
+    public function setEstado(?string $estado): void { $this->estado = trim((string)$estado); }
+    public function getPais(): ?string { return $this->pais; }
+    public function setPais(?string $pais): void { $this->pais = trim((string)$pais); }
+    public function getCodPostal(): ?string { return $this->cod_postal; }
+    public function setCodPostal(?string $cp): void { $this->cod_postal = trim((string)$cp); }
+    public function getTerminos(): ?string { return $this->terminos; }
+    public function setTerminos(?string $t): void { $this->terminos = trim((string)$t); }
 
     /**
      * Este método obtiene todas las tiendas ordenadas alfabéticamente por nombre

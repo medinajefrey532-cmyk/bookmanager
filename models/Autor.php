@@ -12,12 +12,28 @@ class Autor {
     private ?PDO $db = null;
     private string $table = "autores";
 
+    // Estas propiedades privadas encapsulan los campos de la entidad Autor
+    private ?string $id_autor = null;
+    private ?string $nombre = null;
+    private ?string $apellido = null;
+    private ?string $ciudad = null;
+
     /**
      * Este constructor recibe la conexión PDO mediante inyección de dependencias
      */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
+
+    // Estos métodos getters y setters encapsulan el acceso a las propiedades privadas
+    public function getIdAutor(): ?string { return $this->id_autor; }
+    public function setIdAutor(?string $id): void { $this->id_autor = trim((string)$id); }
+    public function getNombre(): ?string { return $this->nombre; }
+    public function setNombre(?string $nombre): void { $this->nombre = trim((string)$nombre); }
+    public function getApellido(): ?string { return $this->apellido; }
+    public function setApellido(?string $apellido): void { $this->apellido = trim((string)$apellido); }
+    public function getCiudad(): ?string { return $this->ciudad; }
+    public function setCiudad(?string $ciudad): void { $this->ciudad = trim((string)$ciudad); }
 
     /**
      * Este método obtiene todos los autores con su biografía y el total de libros asociados

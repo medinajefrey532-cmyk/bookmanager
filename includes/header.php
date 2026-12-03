@@ -551,7 +551,6 @@ if (!isset($active_page)) {
                         elseif ($active_page === 'titulos') echo "Inventario de Libros";
                         elseif ($active_page === 'autores') echo "Directorio de Autores";
                         elseif ($active_page === 'ventas') echo "Ventas / Historial";
-                        elseif ($active_page === 'auditoria') echo "Auditoría en Tiempo Real";
                         ?>
                     </span>
                 </div>

@@ -13,12 +13,40 @@ class Titulo {
     private ?PDO $db = null;
     private string $table = "titulos";
 
+    // Estas propiedades privadas encapsulan las columnas de la entidad Titulo
+    private ?string $id_titulo = null;
+    private ?string $titulo = null;
+    private ?string $tipo = null;
+    private ?string $id_pub = null;
+    private ?float $precio = null;
+    private ?float $avance = null;
+    private ?int $total_ventas = null;
+    private ?string $notas = null;
+    private ?string $fecha_pub = null;
+    private ?string $contrato = null;
+
     /**
      * Este constructor recibe la conexión PDO activa
      */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
+
+    // Estos métodos getters y setters encapsulan el acceso a las propiedades privadas
+    public function getIdTitulo(): ?string { return $this->id_titulo; }
+    public function setIdTitulo(?string $id): void { $this->id_titulo = trim((string)$id); }
+    public function getTitulo(): ?string { return $this->titulo; }
+    public function setTitulo(?string $t): void { $this->titulo = trim((string)$t); }
+    public function getTipo(): ?string { return $this->tipo; }
+    public function setTipo(?string $tipo): void { $this->tipo = trim((string)$tipo); }
+    public function getIdPub(): ?string { return $this->id_pub; }
+    public function setIdPub(?string $pub): void { $this->id_pub = trim((string)$pub); }
+    public function getPrecio(): ?float { return $this->precio; }
+    public function setPrecio(?float $p): void { $this->precio = $p !== null ? (float)$p : 0.0; }
+    public function getTotalVentas(): ?int { return $this->total_ventas; }
+    public function setTotalVentas(?int $v): void { $this->total_ventas = $v !== null ? (int)$v : 0; }
+    public function getContrato(): ?string { return $this->contrato; }
+    public function setContrato(?string $c): void { $this->contrato = trim((string)$c); }
 
     /**
      * Este método obtiene todos los libros junto con el nombre de su editorial

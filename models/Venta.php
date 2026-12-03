@@ -173,7 +173,6 @@ class Venta {
      * Este método obtiene las transacciones de venta más recientes a nivel global
      */
     public function getRecientes(int $limit = 15): array {
-        $safeLimit = (int)$limit;
         // Esta consulta recupera las últimas ventas uniendo detalle, orden, tienda y libro
         $sql = "SELECT dv.id_tienda, dv.num_orden, dv.id_titulo, dv.cantidad, dv.descuento,
                        v.fecha AS fecha_venta,
@@ -190,9 +189,11 @@ class Venta {
                 LEFT JOIN titulos b 
                     ON dv.id_titulo COLLATE utf8mb4_unicode_ci = b.id_titulo COLLATE utf8mb4_unicode_ci
                 ORDER BY v.fecha DESC
-                LIMIT {$safeLimit}";
+                LIMIT :limit";
 
         $stmt = $this->db->prepare($sql);
+        // Esta línea vincula el límite como entero mediante sentencia preparada
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll() ?: [];
     }

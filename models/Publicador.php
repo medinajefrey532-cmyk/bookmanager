@@ -11,12 +11,28 @@ class Publicador {
     private ?PDO $db = null;
     private string $table = "publicadores";
 
+    // Estas propiedades privadas encapsulan los campos de la entidad Publicador
+    private ?string $id_pub = null;
+    private ?string $nombre_pub = null;
+    private ?string $ciudad = null;
+    private ?string $estado = null;
+
     /**
      * Este constructor inicializa la conexión a la base de datos
      */
     public function __construct(PDO $db) {
         $this->db = $db;
     }
+
+    // Estos métodos getters y setters encapsulan el acceso a las propiedades privadas
+    public function getIdPub(): ?string { return $this->id_pub; }
+    public function setIdPub(?string $id): void { $this->id_pub = trim((string)$id); }
+    public function getNombrePub(): ?string { return $this->nombre_pub; }
+    public function setNombrePub(?string $nombre): void { $this->nombre_pub = trim((string)$nombre); }
+    public function getCiudad(): ?string { return $this->ciudad; }
+    public function setCiudad(?string $ciudad): void { $this->ciudad = trim((string)$ciudad); }
+    public function getEstado(): ?string { return $this->estado; }
+    public function setEstado(?string $estado): void { $this->estado = trim((string)$estado); }
 
     /**
      * Este método obtiene todas las editoriales ordenadas alfabéticamente por nombre
